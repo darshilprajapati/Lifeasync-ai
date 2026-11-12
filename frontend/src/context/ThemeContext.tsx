@@ -10,6 +10,9 @@ export interface ThemeContextType {
   mode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
   toggleMode: () => void;
+  creativeCursorEffect: boolean;
+  setCreativeCursorEffect: (enabled: boolean) => void;
+  toggleCreativeCursorEffect: () => void;
 }
 
 export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);

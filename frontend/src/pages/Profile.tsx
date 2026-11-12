@@ -14,7 +14,8 @@ import {
   InputLabel,
   CircularProgress,
   IconButton,
-  Tooltip
+  Tooltip,
+  Switch
 } from '@mui/material';
 import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -29,6 +30,7 @@ import CropSquareIcon from '@mui/icons-material/CropSquare';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import PageWrapper from '../components/PageWrapper';
 import LogoLoader from '../components/LogoLoader';
 import apiClient from '../api/apiClient';
@@ -45,7 +47,7 @@ interface Dictionary<T> {
 
 const Profile: React.FC = () => {
   const { user, updateUser } = useAuth();
-  const { designSystem, setDesignSystem, mode, setMode } = useThemeSystem();
+  const { designSystem, setDesignSystem, mode, setMode, creativeCursorEffect, setCreativeCursorEffect } = useThemeSystem();
   const { notify } = useNotification();
 
   // Account details state
@@ -127,6 +129,13 @@ const Profile: React.FC = () => {
     localStorage.setItem('lifesync_theme', m);
     trackAction('theme_mode_changed', { mode: m });
     notify.success(`Switched to ${m === 'dark' ? 'Dark' : 'Light'} mode.`);
+  };
+
+  const handleToggleCreativeCursor = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const next = e.target.checked;
+    setCreativeCursorEffect(next);
+    trackAction('creative_cursor_changed', { enabled: next });
+    notify.success(next ? 'Creative Cursor Effect enabled.' : 'Creative Cursor Effect disabled.');
   };
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -307,58 +316,68 @@ const Profile: React.FC = () => {
   };
 
   const isLocationComplete = Boolean(country.trim() && city.trim());
+  const isCursorOptionVisible = prefDesign === 'modern3d' && prefMode === 'dark';
 
   return (
     <PageWrapper>
       <Box
         sx={{
-          p: { xs: 1.5, sm: 2 },
+          p: { xs: 2, sm: 2.5, md: 3 },
           maxWidth: '1440px',
           mx: 'auto',
           width: '100%',
-          height: '100%',
-          overflowY: 'auto',
           boxSizing: 'border-box',
-          display: 'flex',
-          flexDirection: 'column'
         }}
       >
-        {/* Compact Page Header */}
+        {/* Page Header */}
         <Stack
           direction="row"
           sx={{
             justifyContent: 'space-between',
             alignItems: 'center',
-            mb: 1.25,
+            mb: { xs: 2, sm: 2.5 },
             flexWrap: 'wrap',
-            gap: 1,
-            flexShrink: 0
+            gap: 1.5,
           }}
         >
-          <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-            <PersonIcon sx={{ color: 'var(--accent-primary)', fontSize: 24 }} />
+          <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+            <Box
+              sx={{
+                width: 42,
+                height: 42,
+                borderRadius: isProf ? '0px' : '12px',
+                bgcolor: isDark ? 'rgba(255, 107, 91, 0.14)' : 'rgba(232, 90, 79, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: 'var(--accent-primary)',
+              }}
+            >
+              <PersonIcon sx={{ fontSize: 24 }} />
+            </Box>
             <Box>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '18px', lineHeight: 1.2 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: { xs: '18px', sm: '20px' }, lineHeight: 1.2 }}>
                 My Account Profile
               </Typography>
-              <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontSize: '11px' }}>
-                Account settings, location eligibility, and theme controls.
+              <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontSize: '12px' }}>
+                Account settings, regional eligibility, and appearance preferences.
               </Typography>
             </Box>
           </Stack>
 
           {/* Quick Cumulative Score Pill */}
           <Chip
-            icon={<EmojiEventsIcon sx={{ fontSize: '15px !important', color: '#FFD700 !important' }} />}
+            icon={<EmojiEventsIcon sx={{ fontSize: '16px !important', color: '#FFD700 !important' }} />}
             label={`Life Score: ${cumulativeScore.toFixed(1)} points`}
             sx={{
               fontWeight: 800,
-              fontSize: '11px',
-              height: 26,
+              fontSize: '11.5px',
+              height: 28,
+              px: 0.5,
               bgcolor: isDark ? 'rgba(255, 111, 38, 0.15)' : 'rgba(232, 90, 79, 0.1)',
               color: 'var(--accent-primary)',
-              border: '1px solid rgba(255, 111, 38, 0.3)',
-              borderRadius: isProf ? '0px !important' : '8px'
+              border: '1px solid rgba(255, 111, 38, 0.35)',
+              borderRadius: isProf ? '0px !important' : '10px'
             }}
           />
         </Stack>
@@ -366,20 +385,20 @@ const Profile: React.FC = () => {
         {loading ? (
           <LogoLoader />
         ) : (
-          <Grid container spacing={1.5} sx={{ flex: 1, alignItems: 'stretch' }}>
+          <Grid container spacing={{ xs: 2, sm: 2.5 }} sx={{ alignItems: 'stretch' }}>
             {/* 1. Personal Information Card */}
             <Grid size={{ xs: 12, md: 6 }}>
               <TiltCard
                 sx={{
-                  borderRadius: isProf ? '0px !important' : '14px',
-                  p: '14px 16px',
+                  borderRadius: isProf ? '0px !important' : '16px',
+                  p: { xs: 2, sm: 2.5 },
                   height: '100%',
                   display: 'flex',
                   flexDirection: 'column'
                 }}
               >
-                <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '13px' }}>
+                <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '15px' }}>
                     Personal Information
                   </Typography>
                   <Stack direction="row" spacing={0.75}>
@@ -387,21 +406,25 @@ const Profile: React.FC = () => {
                       label={user?.role || 'User'}
                       size="small"
                       color={user?.role === 'Admin' ? 'primary' : 'default'}
-                      sx={{ height: 20, fontSize: '10px', fontWeight: 700, borderRadius: isProf ? '0px !important' : '6px' }}
+                      sx={{ height: 22, fontSize: '10.5px', fontWeight: 700, borderRadius: isProf ? '0px !important' : '6px' }}
                     />
                     <Chip
                       label={user?.status || 'Active'}
                       size="small"
                       color="success"
                       variant="outlined"
-                      sx={{ height: 20, fontSize: '10px', fontWeight: 700, borderRadius: isProf ? '0px !important' : '6px' }}
+                      sx={{ height: 22, fontSize: '10.5px', fontWeight: 700, borderRadius: isProf ? '0px !important' : '6px' }}
                     />
                   </Stack>
                 </Stack>
 
                 <form onSubmit={handleSaveProfile} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', mb: 1 }}>
-                    {/* Compact Avatar */}
+                  <Stack
+                    direction={{ xs: 'column', sm: 'row' }}
+                    spacing={{ xs: 2, sm: 2.5 }}
+                    sx={{ alignItems: { xs: 'center', sm: 'flex-start' }, mb: 2 }}
+                  >
+                    {/* Generous & Polished Profile Avatar */}
                     <Box sx={{ position: 'relative', flexShrink: 0 }}>
                       <Avatar
                         src={profilePhoto || undefined}
@@ -411,13 +434,13 @@ const Profile: React.FC = () => {
                           }
                         }}
                         sx={{
-                          width: 58,
-                          height: 58,
+                          width: 76,
+                          height: 76,
                           bgcolor: 'var(--accent-secondary)',
-                          fontSize: '20px',
-                          fontWeight: 700,
-                          border: '2px solid white',
-                          boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+                          fontSize: '26px',
+                          fontWeight: 800,
+                          border: isDark ? '2.5px solid rgba(255, 107, 91, 0.4)' : '2.5px solid var(--accent-primary)',
+                          boxShadow: '0 4px 14px rgba(0,0,0,0.15)'
                         }}
                       >
                         {!profilePhoto && (fullName.charAt(0).toUpperCase() || 'U')}
@@ -429,20 +452,21 @@ const Profile: React.FC = () => {
                             position: 'absolute',
                             top: 0,
                             left: 0,
-                            width: 58,
-                            height: 58,
+                            width: 76,
+                            height: 76,
                             borderRadius: '50%',
-                            bgcolor: 'rgba(0,0,0,0.45)',
+                            bgcolor: 'rgba(0,0,0,0.5)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             zIndex: 2
                           }}
                         >
-                          <CircularProgress size={22} sx={{ color: 'white' }} />
+                          <CircularProgress size={26} sx={{ color: 'white' }} />
                         </Box>
                       )}
 
+                      {/* Photo Upload Action Button */}
                       <Tooltip title="Upload / change photo (Max 5MB)">
                         <span>
                           <Button
@@ -451,21 +475,21 @@ const Profile: React.FC = () => {
                             disabled={uploadingPhoto}
                             sx={{
                               position: 'absolute',
-                              bottom: -2,
-                              right: -2,
-                              minWidth: 24,
-                              width: 24,
-                              height: 24,
+                              bottom: -3,
+                              right: -3,
+                              minWidth: 28,
+                              width: 28,
+                              height: 28,
                               borderRadius: '50%',
                               bgcolor: 'var(--accent-primary)',
                               color: 'white',
                               p: 0,
                               zIndex: 3,
-                              boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
+                              boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
                               '&:hover': { bgcolor: 'var(--accent-secondary)' }
                             }}
                           >
-                            <PhotoCameraIcon sx={{ fontSize: 13 }} />
+                            <PhotoCameraIcon sx={{ fontSize: 15 }} />
                             <input
                               type="file"
                               accept="image/jpeg,image/png,image/webp"
@@ -477,8 +501,9 @@ const Profile: React.FC = () => {
                         </span>
                       </Tooltip>
 
+                      {/* Photo Remove Action Button */}
                       {profilePhoto && (
-                        <Tooltip title="Remove profile photo">
+                        <Tooltip title="Remove photo">
                           <span>
                             <IconButton
                               size="small"
@@ -486,26 +511,27 @@ const Profile: React.FC = () => {
                               disabled={uploadingPhoto}
                               sx={{
                                 position: 'absolute',
-                                top: -2,
-                                right: -2,
-                                width: 20,
-                                height: 20,
+                                top: -3,
+                                right: -3,
+                                width: 22,
+                                height: 22,
                                 bgcolor: '#EF4444',
                                 color: 'white',
                                 p: 0,
                                 zIndex: 3,
-                                boxShadow: '0 1px 4px rgba(0,0,0,0.3)',
+                                boxShadow: '0 2px 6px rgba(0,0,0,0.3)',
                                 '&:hover': { bgcolor: '#DC2626' }
                               }}
                             >
-                              <DeleteIcon sx={{ fontSize: 12 }} />
+                              <DeleteIcon sx={{ fontSize: 13 }} />
                             </IconButton>
                           </span>
                         </Tooltip>
                       )}
                     </Box>
 
-                    <Stack spacing={0.75} sx={{ flex: 1, minWidth: 0 }}>
+                    {/* Well-proportioned Form Fields */}
+                    <Stack spacing={1.5} sx={{ flex: 1, width: '100%', minWidth: 0 }}>
                       <TextField
                         label="Full Name"
                         required
@@ -513,7 +539,18 @@ const Profile: React.FC = () => {
                         size="small"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
-                        slotProps={{ input: { sx: { fontSize: '12.5px', height: 34 } } }}
+                        placeholder="Enter your full name"
+                        slotProps={{
+                          input: {
+                            sx: {
+                              fontSize: '13.5px',
+                              height: 40,
+                              borderRadius: isProf ? '0px !important' : '10px',
+                              bgcolor: isProf ? 'transparent' : (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.6)'),
+                            }
+                          },
+                          inputLabel: { sx: { fontSize: '13px' } }
+                        }}
                       />
                       <TextField
                         label="Email Address"
@@ -521,27 +558,38 @@ const Profile: React.FC = () => {
                         fullWidth
                         size="small"
                         value={email}
-                        slotProps={{ input: { readOnly: true, sx: { fontSize: '12.5px', height: 34 } } }}
+                        slotProps={{
+                          input: {
+                            readOnly: true,
+                            sx: {
+                              fontSize: '13.5px',
+                              height: 40,
+                              borderRadius: isProf ? '0px !important' : '10px',
+                              bgcolor: isProf ? 'transparent' : (isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)'),
+                            }
+                          },
+                          inputLabel: { sx: { fontSize: '13px' } }
+                        }}
                       />
                     </Stack>
                   </Stack>
 
-                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 'auto' }}>
+                  <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 'auto', pt: 1 }}>
                     <Button
                       type="submit"
                       variant="contained"
                       size="small"
-                      disabled={savingProfile || fullName.trim() === (user?.fullName || '')}
-                      startIcon={<SaveIcon sx={{ fontSize: '14px !important' }} />}
+                      disabled={savingProfile || fullName.trim() === (user?.fullName || '') || !fullName.trim()}
+                      startIcon={<SaveIcon sx={{ fontSize: '15px !important' }} />}
                       sx={{
                         bgcolor: 'var(--accent-primary)',
-                        borderRadius: isProf ? '0px !important' : '8px',
+                        borderRadius: isProf ? '0px !important' : '10px',
                         fontWeight: 700,
-                        fontSize: '11.5px',
-                        py: 0.4,
-                        px: 1.5,
+                        fontSize: '12.5px',
+                        py: 0.8,
+                        px: 2.5,
                         textTransform: 'none',
-                        boxShadow: isProf ? 'none' : '0 2px 8px rgba(255, 111, 38, 0.25)',
+                        boxShadow: isProf ? 'none' : '0 2px 10px rgba(255, 111, 38, 0.28)',
                         '&:hover': { bgcolor: 'var(--accent-secondary)' }
                       }}
                     >
@@ -557,17 +605,17 @@ const Profile: React.FC = () => {
               <TiltCard
                 id="profile-location-section"
                 sx={{
-                  p: '14px 16px',
-                  borderRadius: isProf ? '0px !important' : '14px',
+                  p: { xs: 2, sm: 2.5 },
+                  borderRadius: isProf ? '0px !important' : '16px',
                   height: '100%',
                   display: 'flex',
                   flexDirection: 'column'
                 }}
               >
                 <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', mb: 1 }}>
-                  <Stack direction="row" spacing={0.8} sx={{ alignItems: 'center' }}>
-                    <LocationOnIcon sx={{ color: 'var(--accent-primary)', fontSize: 18 }} />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '13px' }}>
+                  <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                    <LocationOnIcon sx={{ color: 'var(--accent-primary)', fontSize: 20 }} />
+                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '15px' }}>
                       Location (Optional)
                     </Typography>
                   </Stack>
@@ -575,22 +623,20 @@ const Profile: React.FC = () => {
                     label={isLocationComplete ? 'LifeSync Arena Active' : 'Location Incomplete'}
                     size="small"
                     color={isLocationComplete ? 'success' : 'warning'}
-                    sx={{ height: 20, fontSize: '10px', fontWeight: 800, borderRadius: isProf ? '0px !important' : '6px' }}
+                    sx={{ height: 22, fontSize: '10.5px', fontWeight: 800, borderRadius: isProf ? '0px !important' : '6px' }}
                   />
                 </Stack>
 
-                {!isLocationComplete && (
-                  <Typography variant="caption" sx={{ color: 'var(--text-secondary)', display: 'block', mb: 1.25, fontSize: '11px', lineHeight: 1.4 }}>
-                    Add your Country and City to participate in the local, state, and national LifeSync Arena leaderboards.
-                  </Typography>
-                )}
+                <Typography variant="caption" sx={{ color: 'var(--text-secondary)', display: 'block', mb: 2, fontSize: '12px', lineHeight: 1.4 }}>
+                  Add your Country and City to participate in the local, state, and national LifeSync Arena leaderboards.
+                </Typography>
 
                 <form onSubmit={handleSaveLocation} style={{ display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  <Grid container spacing={1} sx={{ mb: 1.25 }}>
+                  <Grid container spacing={1.5} sx={{ mb: 2 }}>
                     {/* Country Selection */}
-                    <Grid size={{ xs: 12, sm: 4 }}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                       <FormControl fullWidth size="small">
-                        <InputLabel sx={{ fontSize: '12px' }}>Country</InputLabel>
+                        <InputLabel sx={{ fontSize: '13px' }}>Country</InputLabel>
                         <Select
                           value={country}
                           label="Country"
@@ -599,17 +645,17 @@ const Profile: React.FC = () => {
                             setState(''); // Reset state on country change
                           }}
                           sx={{
-                            fontSize: '12.5px',
-                            height: 34,
-                            borderRadius: isProf ? '0px !important' : '8px',
+                            fontSize: '13.5px',
+                            height: 40,
+                            borderRadius: isProf ? '0px !important' : '10px',
                             bgcolor: isProf ? 'transparent' : (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.6)'),
                           }}
                         >
-                          <MenuItem value="" sx={{ fontSize: '12.5px' }}>
+                          <MenuItem value="" sx={{ fontSize: '13px' }}>
                             <em>None / Clear</em>
                           </MenuItem>
                           {allCountries.map((c: LocationCountry) => (
-                            <MenuItem key={c.isoCode} value={c.name} sx={{ fontSize: '12.5px' }}>
+                            <MenuItem key={c.isoCode} value={c.name} sx={{ fontSize: '13px' }}>
                               {c.name}
                             </MenuItem>
                           ))}
@@ -618,26 +664,26 @@ const Profile: React.FC = () => {
                     </Grid>
 
                     {/* State/Region Selection */}
-                    <Grid size={{ xs: 12, sm: 4 }}>
+                    <Grid size={{ xs: 12, sm: 6 }}>
                       {availableStates.length > 0 ? (
                         <FormControl fullWidth size="small">
-                          <InputLabel sx={{ fontSize: '12px' }}>State / Region</InputLabel>
+                          <InputLabel sx={{ fontSize: '13px' }}>State / Region</InputLabel>
                           <Select
                             value={state}
                             label="State / Region"
                             onChange={(e) => setState(e.target.value)}
                             sx={{
-                              fontSize: '12.5px',
-                              height: 34,
-                              borderRadius: isProf ? '0px !important' : '8px',
+                              fontSize: '13.5px',
+                              height: 40,
+                              borderRadius: isProf ? '0px !important' : '10px',
                               bgcolor: isProf ? 'transparent' : (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.6)'),
                             }}
                           >
-                            <MenuItem value="" sx={{ fontSize: '12.5px' }}>
+                            <MenuItem value="" sx={{ fontSize: '13px' }}>
                               <em>None / Clear</em>
                             </MenuItem>
                             {availableStates.map((s: LocationState) => (
-                              <MenuItem key={s.isoCode || s.name} value={s.name} sx={{ fontSize: '12.5px' }}>
+                              <MenuItem key={s.isoCode || s.name} value={s.name} sx={{ fontSize: '13px' }}>
                                 {s.name}
                               </MenuItem>
                             ))}
@@ -655,42 +701,44 @@ const Profile: React.FC = () => {
                           slotProps={{
                             input: {
                               sx: {
-                                fontSize: '12.5px',
-                                height: 34,
-                                borderRadius: isProf ? '0px !important' : '8px',
+                                fontSize: '13.5px',
+                                height: 40,
+                                borderRadius: isProf ? '0px !important' : '10px',
                                 bgcolor: isProf ? 'transparent' : (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.6)'),
                               }
-                            }
+                            },
+                            inputLabel: { sx: { fontSize: '13px' } }
                           }}
                         />
                       )}
                     </Grid>
 
                     {/* City Input */}
-                    <Grid size={{ xs: 12, sm: 4 }}>
+                    <Grid size={{ xs: 12 }}>
                       <TextField
                         label="City"
                         fullWidth
                         size="small"
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
-                        placeholder="e.g. Ahmedabad"
+                        placeholder="e.g. Ahmedabad, New York, London"
                         slotProps={{
                           input: {
                             sx: {
-                              fontSize: '12.5px',
-                              height: 34,
-                              borderRadius: isProf ? '0px !important' : '8px',
+                              fontSize: '13.5px',
+                              height: 40,
+                              borderRadius: isProf ? '0px !important' : '10px',
                               bgcolor: isProf ? 'transparent' : (isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.6)'),
                             }
-                          }
+                          },
+                          inputLabel: { sx: { fontSize: '13px' } }
                         }}
                       />
                     </Grid>
                   </Grid>
 
-                  <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end', alignItems: 'center', mt: 'auto' }}>
-                    {(user?.country || user?.city || user?.state) && (
+                  <Stack direction="row" spacing={1.25} sx={{ justifyContent: 'flex-end', alignItems: 'center', mt: 'auto', pt: 1 }}>
+                    {(user?.country || user?.city || user?.state || country || city || state) && (
                       <Button
                         id="btn-clear-location"
                         type="button"
@@ -701,11 +749,11 @@ const Profile: React.FC = () => {
                         sx={{
                           borderColor: 'var(--card-border)',
                           color: 'var(--text-secondary)',
-                          borderRadius: isProf ? '0px !important' : '8px',
+                          borderRadius: isProf ? '0px !important' : '10px',
                           fontWeight: 600,
-                          fontSize: '11px',
-                          py: 0.4,
-                          px: 1.25,
+                          fontSize: '12px',
+                          py: 0.8,
+                          px: 2,
                           textTransform: 'none',
                           bgcolor: isProf ? 'transparent' : (isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(255, 255, 255, 0.5)'),
                           '&:hover': {
@@ -722,17 +770,17 @@ const Profile: React.FC = () => {
                       type="submit"
                       variant="contained"
                       size="small"
-                      disabled={savingLocation}
-                      startIcon={<LocationOnIcon sx={{ fontSize: '14px !important' }} />}
+                      disabled={savingLocation || !country.trim() || !city.trim()}
+                      startIcon={<LocationOnIcon sx={{ fontSize: '15px !important' }} />}
                       sx={{
                         bgcolor: 'var(--accent-primary)',
-                        borderRadius: isProf ? '0px !important' : '8px',
+                        borderRadius: isProf ? '0px !important' : '10px',
                         fontWeight: 700,
-                        fontSize: '11.5px',
-                        py: 0.4,
-                        px: 1.5,
+                        fontSize: '12.5px',
+                        py: 0.8,
+                        px: 2.5,
                         textTransform: 'none',
-                        boxShadow: isProf ? 'none' : '0 2px 8px rgba(255, 111, 38, 0.25)',
+                        boxShadow: isProf ? 'none' : '0 2px 10px rgba(255, 111, 38, 0.28)',
                         '&:hover': { bgcolor: 'var(--accent-secondary)' }
                       }}
                     >
@@ -747,67 +795,133 @@ const Profile: React.FC = () => {
             <Grid size={{ xs: 12, md: 6 }}>
               <TiltCard
                 sx={{
-                  p: '14px 16px',
-                  borderRadius: isProf ? '0px !important' : '14px',
+                  p: { xs: 2, sm: 2.5 },
+                  borderRadius: isProf ? '0px !important' : '16px',
                   height: '100%',
                   display: 'flex',
                   flexDirection: 'column'
                 }}
               >
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 1.25 }}>
-                  <QueryStatsIcon sx={{ color: 'var(--accent-primary)', fontSize: 18 }} />
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '13px' }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
+                  <QueryStatsIcon sx={{ color: 'var(--accent-primary)', fontSize: 20 }} />
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '15px' }}>
                     Workspace Activity Statistics
                   </Typography>
                 </Stack>
 
-                <Grid container spacing={0.75}>
+                {/* Prominent Life Score Showcase Banner */}
+                <Box
+                  sx={{
+                    p: 1.5,
+                    mb: 2,
+                    borderRadius: isProf ? '0px !important' : '12px',
+                    bgcolor: isDark
+                      ? 'linear-gradient(135deg, rgba(255, 107, 91, 0.16) 0%, rgba(255, 138, 124, 0.06) 100%)'
+                      : 'linear-gradient(135deg, rgba(232, 90, 79, 0.12) 0%, rgba(232, 90, 79, 0.04) 100%)',
+                    background: isDark
+                      ? 'linear-gradient(135deg, rgba(255, 107, 91, 0.16) 0%, rgba(255, 138, 124, 0.06) 100%)'
+                      : 'linear-gradient(135deg, rgba(232, 90, 79, 0.12) 0%, rgba(232, 90, 79, 0.04) 100%)',
+                    border: isProf
+                      ? '1px solid rgba(255, 111, 38, 0.35)'
+                      : (isDark ? '1px solid rgba(255, 111, 38, 0.35)' : '1px solid rgba(232, 90, 79, 0.3)'),
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    boxShadow: isProf ? 'none' : '0 4px 16px rgba(255, 111, 38, 0.12)',
+                  }}
+                >
+                  <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
+                    <Box
+                      sx={{
+                        width: 40,
+                        height: 40,
+                        borderRadius: isProf ? '0px' : '10px',
+                        bgcolor: isDark ? 'rgba(255, 215, 0, 0.16)' : 'rgba(255, 215, 0, 0.22)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#FFD700',
+                      }}
+                    >
+                      <EmojiEventsIcon sx={{ fontSize: 22 }} />
+                    </Box>
+                    <Box>
+                      <Typography variant="body2" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '13.5px' }}>
+                        Cumulative Life Score
+                      </Typography>
+                      <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontSize: '11px' }}>
+                        Workspace activity & engagement index
+                      </Typography>
+                    </Box>
+                  </Stack>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 800,
+                      color: 'var(--accent-primary)',
+                      fontSize: { xs: '18px', sm: '22px' },
+                      letterSpacing: '0.02em',
+                    }}
+                  >
+                    {cumulativeScore.toFixed(1)} <Typography component="span" sx={{ fontSize: '12px', fontWeight: 700 }}>pts</Typography>
+                  </Typography>
+                </Box>
+
+                {/* Highly Readable Responsive Statistics Grid */}
+                <Grid container spacing={1.25}>
                   {Object.keys(stats).map((key) => (
                     <Grid key={key} size={{ xs: 6, sm: 4 }}>
                       <Box
                         sx={{
-                          p: 0.75,
-                          borderRadius: isProf ? '0px !important' : '8px',
-                          bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.5)',
+                          p: 1.25,
+                          borderRadius: isProf ? '0px !important' : '10px',
+                          bgcolor: isDark ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.65)',
                           backdropFilter: isProf ? 'none' : 'blur(8px)',
                           border: isProf
                             ? '1px solid var(--card-border)'
                             : isDark
                               ? '1px solid rgba(255, 255, 255, 0.08)'
-                              : '1px solid rgba(255, 255, 255, 0.7)',
+                              : '1px solid rgba(255, 255, 255, 0.75)',
                           boxShadow: isProf ? 'none' : '0 2px 6px rgba(0, 0, 0, 0.03)',
-                          textAlign: 'center'
+                          textAlign: 'center',
+                          transition: 'all 0.2s ease',
+                          '&:hover': {
+                            borderColor: 'var(--accent-primary)',
+                            transform: isProf ? 'none' : 'translateY(-2px)',
+                          }
                         }}
                       >
-                        <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontSize: '9.5px', display: 'block', mb: 0.2 }}>
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            color: 'var(--text-secondary)',
+                            fontSize: '10.5px',
+                            fontWeight: 700,
+                            letterSpacing: '0.03em',
+                            textTransform: 'uppercase',
+                            display: 'block',
+                            mb: 0.5,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap'
+                          }}
+                        >
                           {key}
                         </Typography>
-                        <Typography variant="body2" sx={{ fontWeight: 800, color: 'var(--accent-primary)', fontSize: '13px' }}>
+                        <Typography
+                          variant="h6"
+                          sx={{
+                            fontWeight: 800,
+                            color: 'var(--text-primary)',
+                            fontSize: '20px',
+                            lineHeight: 1.2
+                          }}
+                        >
                           {stats[key]}
                         </Typography>
                       </Box>
                     </Grid>
                   ))}
-                  <Grid size={{ xs: 6, sm: 4 }}>
-                    <Box
-                      sx={{
-                        p: 0.75,
-                        borderRadius: isProf ? '0px !important' : '8px',
-                        bgcolor: isDark ? 'rgba(255, 111, 38, 0.15)' : 'rgba(232, 90, 79, 0.1)',
-                        backdropFilter: isProf ? 'none' : 'blur(8px)',
-                        border: isProf ? '1px solid rgba(255, 111, 38, 0.3)' : '1px solid rgba(255, 111, 38, 0.4)',
-                        boxShadow: isProf ? 'none' : '0 2px 8px rgba(255, 111, 38, 0.15)',
-                        textAlign: 'center'
-                      }}
-                    >
-                      <Typography variant="caption" sx={{ color: 'var(--accent-primary)', fontSize: '9.5px', fontWeight: 700, display: 'block', mb: 0.2 }}>
-                        Life Score
-                      </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 800, color: 'var(--accent-primary)', fontSize: '13px' }}>
-                        {cumulativeScore.toFixed(1)} pts
-                      </Typography>
-                    </Box>
-                  </Grid>
                 </Grid>
               </TiltCard>
             </Grid>
@@ -817,33 +931,33 @@ const Profile: React.FC = () => {
               <TiltCard
                 id="profile-appearance-card"
                 sx={{
-                  p: '14px 16px',
-                  borderRadius: isProf ? '0px !important' : '14px',
+                  p: { xs: 2, sm: 2.5 },
+                  borderRadius: isProf ? '0px !important' : '16px',
                   height: '100%',
                   display: 'flex',
                   flexDirection: 'column'
                 }}
               >
-                <Stack direction="row" spacing={0.8} sx={{ alignItems: 'center', mb: 1.25 }}>
-                  <PaletteIcon sx={{ color: 'var(--accent-primary)', fontSize: 18 }} />
-                  <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '13px' }}>
+                <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
+                  <PaletteIcon sx={{ color: 'var(--accent-primary)', fontSize: 20 }} />
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '15px' }}>
                     Appearance & Design Preferences
                   </Typography>
                 </Stack>
 
                 {/* Design System Choices: Professional vs Modern 3D */}
-                <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase', fontSize: '9.5px', display: 'block', mb: 0.5 }}>
+                <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 800, textTransform: 'uppercase', fontSize: '10.5px', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
                   Design System
                 </Typography>
-                <Grid container spacing={0.75} sx={{ mb: 1.25 }}>
+                <Grid container spacing={1.25} sx={{ mb: 2 }}>
                   {/* Professional */}
                   <Grid size={{ xs: 6 }}>
                     <Box
                       id="profile-pref-professional"
                       onClick={() => handleSelectDesign('professional')}
                       sx={{
-                        p: 0.9,
-                        borderRadius: isProf ? '0px !important' : '8px',
+                        p: 1.25,
+                        borderRadius: isProf ? '0px !important' : '10px',
                         cursor: 'pointer',
                         border: prefDesign === 'professional' ? '2px solid var(--accent-primary)' : '1px solid var(--card-border)',
                         bgcolor: prefDesign === 'professional'
@@ -854,22 +968,22 @@ const Profile: React.FC = () => {
                         justifyContent: 'space-between',
                         height: '100%',
                         boxSizing: 'border-box',
-                        minHeight: 46,
+                        minHeight: 52,
                         transition: 'all 0.15s ease'
                       }}
                     >
-                      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
-                        <CropSquareIcon sx={{ color: 'var(--accent-primary)', fontSize: 16 }} />
+                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                        <CropSquareIcon sx={{ color: 'var(--accent-primary)', fontSize: 18 }} />
                         <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '11.5px', color: 'var(--text-primary)' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '12.5px', color: 'var(--text-primary)' }}>
                             Professional
                           </Typography>
-                          <Typography variant="caption" sx={{ fontSize: '9.5px', color: 'var(--text-secondary)' }}>
+                          <Typography variant="caption" sx={{ fontSize: '10.5px', color: 'var(--text-secondary)' }}>
                             Clean & Sharp
                           </Typography>
                         </Box>
                       </Stack>
-                      {prefDesign === 'professional' && <CheckCircleIcon sx={{ color: 'var(--accent-primary)', fontSize: 15 }} />}
+                      {prefDesign === 'professional' && <CheckCircleIcon sx={{ color: 'var(--accent-primary)', fontSize: 17 }} />}
                     </Box>
                   </Grid>
 
@@ -879,8 +993,8 @@ const Profile: React.FC = () => {
                       id="profile-pref-modern3d"
                       onClick={() => handleSelectDesign('modern3d')}
                       sx={{
-                        p: 0.9,
-                        borderRadius: isProf ? '0px !important' : '8px',
+                        p: 1.25,
+                        borderRadius: isProf ? '0px !important' : '10px',
                         cursor: 'pointer',
                         border: prefDesign === 'modern3d'
                           ? '2px solid var(--accent-primary)'
@@ -897,47 +1011,47 @@ const Profile: React.FC = () => {
                         justifyContent: 'space-between',
                         height: '100%',
                         boxSizing: 'border-box',
-                        minHeight: 46,
+                        minHeight: 52,
                         transition: 'all 0.2s ease'
                       }}
                     >
-                      <Stack direction="row" spacing={0.75} sx={{ alignItems: 'center' }}>
-                        <ViewInArIcon sx={{ color: 'var(--accent-primary)', fontSize: 16 }} />
+                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                        <ViewInArIcon sx={{ color: 'var(--accent-primary)', fontSize: 18 }} />
                         <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '11.5px', color: 'var(--text-primary)' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '12.5px', color: 'var(--text-primary)' }}>
                             Modern 3D
                           </Typography>
-                          <Typography variant="caption" sx={{ fontSize: '9.5px', color: 'var(--text-secondary)' }}>
+                          <Typography variant="caption" sx={{ fontSize: '10.5px', color: 'var(--text-secondary)' }}>
                             Dimensional & Glow
                           </Typography>
                         </Box>
                       </Stack>
-                      {prefDesign === 'modern3d' && <CheckCircleIcon sx={{ color: 'var(--accent-primary)', fontSize: 15 }} />}
+                      {prefDesign === 'modern3d' && <CheckCircleIcon sx={{ color: 'var(--accent-primary)', fontSize: 17 }} />}
                     </Box>
                   </Grid>
                 </Grid>
 
                 {/* Mode Selector: Light vs Dark */}
-                <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase', fontSize: '9.5px', display: 'block', mb: 0.5 }}>
+                <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontWeight: 800, textTransform: 'uppercase', fontSize: '10.5px', letterSpacing: '0.05em', display: 'block', mb: 1 }}>
                   Theme Mode
                 </Typography>
-                <Stack direction="row" spacing={0.75} sx={{ mb: 1.25 }}>
+                <Stack direction="row" spacing={1.25}>
                   <Button
                     id="profile-mode-light"
                     variant={prefMode === 'light' ? 'contained' : 'outlined'}
-                    startIcon={<LightModeIcon sx={{ fontSize: '14px !important' }} />}
+                    startIcon={<LightModeIcon sx={{ fontSize: '16px !important' }} />}
                     onClick={() => handleSelectMode('light')}
                     size="small"
                     sx={{
                       flex: 1,
-                      py: 0.5,
-                      fontSize: '11.5px',
+                      height: 40,
+                      fontSize: '12.5px',
                       fontWeight: 700,
-                      borderRadius: isProf ? '0px !important' : '8px',
+                      borderRadius: isProf ? '0px !important' : '10px',
                       bgcolor: prefMode === 'light' ? 'var(--accent-primary)' : 'transparent',
                       color: prefMode === 'light' ? '#FFFFFF' : 'var(--text-primary)',
                       borderColor: prefMode === 'light' ? 'transparent' : 'var(--card-border)',
-                      boxShadow: prefMode === 'light' && !isProf ? '0 2px 8px rgba(255, 111, 38, 0.25)' : 'none',
+                      boxShadow: prefMode === 'light' && !isProf ? '0 2px 10px rgba(255, 111, 38, 0.25)' : 'none',
                       textTransform: 'none'
                     }}
                   >
@@ -946,25 +1060,110 @@ const Profile: React.FC = () => {
                   <Button
                     id="profile-mode-dark"
                     variant={prefMode === 'dark' ? 'contained' : 'outlined'}
-                    startIcon={<DarkModeIcon sx={{ fontSize: '14px !important' }} />}
+                    startIcon={<DarkModeIcon sx={{ fontSize: '16px !important' }} />}
                     onClick={() => handleSelectMode('dark')}
                     size="small"
                     sx={{
                       flex: 1,
-                      py: 0.5,
-                      fontSize: '11.5px',
+                      height: 40,
+                      fontSize: '12.5px',
                       fontWeight: 700,
-                      borderRadius: isProf ? '0px !important' : '8px',
+                      borderRadius: isProf ? '0px !important' : '10px',
                       bgcolor: prefMode === 'dark' ? 'var(--accent-primary)' : 'transparent',
                       color: prefMode === 'dark' ? '#FFFFFF' : 'var(--text-primary)',
                       borderColor: prefMode === 'dark' ? 'transparent' : 'var(--card-border)',
-                      boxShadow: prefMode === 'dark' && !isProf ? '0 2px 8px rgba(255, 111, 38, 0.25)' : 'none',
+                      boxShadow: prefMode === 'dark' && !isProf ? '0 2px 10px rgba(255, 111, 38, 0.25)' : 'none',
                       textTransform: 'none'
                     }}
                   >
                     Dark Mode
                   </Button>
                 </Stack>
+
+                {/* Creative Cursor Focus Effect Toggle (Visible ONLY when Modern 3D AND Dark Mode are active) */}
+                {isCursorOptionVisible && (
+                  <Box
+                    id="profile-creative-cursor-box"
+                    sx={{
+                      mt: 2,
+                      p: 1.5,
+                      borderRadius: isProf ? '0px !important' : '12px',
+                      bgcolor: creativeCursorEffect
+                        ? (isDark ? 'rgba(255, 107, 91, 0.1)' : 'rgba(255, 107, 91, 0.06)')
+                        : (isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)'),
+                      border: creativeCursorEffect
+                        ? '1.5px solid var(--accent-primary)'
+                        : '1px solid var(--card-border)',
+                      boxShadow: creativeCursorEffect && !isProf
+                        ? '0 4px 16px rgba(255, 107, 91, 0.2)'
+                        : 'none',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      transition: 'all 0.25s ease',
+                    }}
+                  >
+                    <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center', minWidth: 0 }}>
+                      <Box
+                        sx={{
+                          width: 36,
+                          height: 36,
+                          borderRadius: isProf ? '0px' : '8px',
+                          bgcolor: creativeCursorEffect
+                            ? 'rgba(255, 107, 91, 0.2)'
+                            : (isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.04)'),
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: creativeCursorEffect ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                          flexShrink: 0
+                        }}
+                      >
+                        <AutoAwesomeIcon sx={{ fontSize: 18 }} />
+                      </Box>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 800, color: 'var(--text-primary)', fontSize: '13px' }}>
+                            Creative Cursor Effect
+                          </Typography>
+                          <Chip
+                            label={creativeCursorEffect ? 'ON' : 'OFF'}
+                            size="small"
+                            sx={{
+                              height: 18,
+                              fontSize: '9.5px',
+                              fontWeight: 800,
+                              borderRadius: isProf ? '0px !important' : '6px',
+                              bgcolor: creativeCursorEffect ? 'var(--accent-primary)' : 'transparent',
+                              color: creativeCursorEffect ? '#FFFFFF' : 'var(--text-secondary)',
+                              border: creativeCursorEffect ? 'none' : '1px solid var(--card-border)',
+                            }}
+                          />
+                        </Stack>
+                        <Typography variant="caption" sx={{ color: 'var(--text-secondary)', fontSize: '11px', display: 'block', mt: 0.2 }}>
+                          Cursor-following radial spotlight & ambient surface glow
+                        </Typography>
+                      </Box>
+                    </Stack>
+
+                    <Switch
+                      id="profile-creative-cursor-toggle"
+                      checked={creativeCursorEffect}
+                      onChange={handleToggleCreativeCursor}
+                      sx={{
+                        '& .MuiSwitch-switchBase.Mui-checked': {
+                          color: 'var(--accent-primary)',
+                          '&:hover': {
+                            backgroundColor: 'rgba(255, 107, 91, 0.08)',
+                          },
+                        },
+                        '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                          backgroundColor: 'var(--accent-primary)',
+                        },
+                      }}
+                    />
+                  </Box>
+                )}
               </TiltCard>
             </Grid>
           </Grid>
@@ -975,4 +1174,3 @@ const Profile: React.FC = () => {
 };
 
 export default Profile;
-

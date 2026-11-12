@@ -8,6 +8,7 @@ import {
 
 const LS_DESIGN_KEY = 'lifesync_design_system';
 const LS_THEME_KEY = 'lifesync_theme';
+const LS_CREATIVE_CURSOR_KEY = 'lifesync_creative_cursor';
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [designSystem, setDesignSystemState] = useState<DesignSystem>(() => {
@@ -20,10 +21,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return saved === 'dark' ? 'dark' : 'light';
   });
 
-  const applyThemeTokens = (ds: DesignSystem, m: ThemeMode) => {
+  const [creativeCursorEffect, setCreativeCursorEffectState] = useState<boolean>(() => {
+    const saved = localStorage.getItem(LS_CREATIVE_CURSOR_KEY);
+    return saved === 'true'; // Default is OFF (false)
+  });
+
+  const applyThemeTokens = (ds: DesignSystem, m: ThemeMode, cursorPref: boolean) => {
     const root = document.documentElement;
     root.setAttribute('data-design-system', ds);
     root.setAttribute('data-theme', m);
+    const isCursorActive = ds === 'modern3d' && m === 'dark' && cursorPref;
+    root.setAttribute('data-creative-cursor', isCursorActive ? 'true' : 'false');
 
     if (ds === 'professional') {
       if (m === 'light') {
@@ -114,15 +122,16 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   useEffect(() => {
-    applyThemeTokens(designSystem, mode);
+    applyThemeTokens(designSystem, mode, creativeCursorEffect);
     localStorage.setItem(LS_DESIGN_KEY, designSystem);
     localStorage.setItem(LS_THEME_KEY, mode);
+    localStorage.setItem(LS_CREATIVE_CURSOR_KEY, String(creativeCursorEffect));
 
     // Global helper bindings for backwards compatibility
     (window as any).toggleLifeSyncTheme = () => {
       setModeState((prev) => {
         const next = prev === 'dark' ? 'light' : 'dark';
-        applyThemeTokens(designSystem, next);
+        applyThemeTokens(designSystem, next, creativeCursorEffect);
         localStorage.setItem(LS_THEME_KEY, next);
         return next;
       });
@@ -131,7 +140,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     (window as any).toggleLifeSyncDesignSystem = () => {
       setDesignSystemState((prev) => {
         const next = prev === 'professional' ? 'modern3d' : 'professional';
-        applyThemeTokens(next, mode);
+        applyThemeTokens(next, mode, creativeCursorEffect);
         localStorage.setItem(LS_DESIGN_KEY, next);
         return next;
       });
@@ -139,16 +148,31 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     (window as any).setLifeSyncDesignSystem = (ds: DesignSystem) => {
       setDesignSystemState(ds);
-      applyThemeTokens(ds, mode);
+      applyThemeTokens(ds, mode, creativeCursorEffect);
       localStorage.setItem(LS_DESIGN_KEY, ds);
     };
 
     (window as any).setLifeSyncTheme = (m: ThemeMode) => {
       setModeState(m);
-      applyThemeTokens(designSystem, m);
+      applyThemeTokens(designSystem, m, creativeCursorEffect);
       localStorage.setItem(LS_THEME_KEY, m);
     };
-  }, [designSystem, mode]);
+
+    (window as any).setLifeSyncCreativeCursor = (enabled: boolean) => {
+      setCreativeCursorEffectState(enabled);
+      applyThemeTokens(designSystem, mode, enabled);
+      localStorage.setItem(LS_CREATIVE_CURSOR_KEY, String(enabled));
+    };
+
+    (window as any).toggleLifeSyncCreativeCursor = () => {
+      setCreativeCursorEffectState((prev) => {
+        const next = !prev;
+        applyThemeTokens(designSystem, mode, next);
+        localStorage.setItem(LS_CREATIVE_CURSOR_KEY, String(next));
+        return next;
+      });
+    };
+  }, [designSystem, mode, creativeCursorEffect]);
 
   const setDesignSystem = (ds: DesignSystem) => {
     setDesignSystemState(ds);
@@ -164,6 +188,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const toggleMode = () => {
     setModeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
+
+  const setCreativeCursorEffect = (enabled: boolean) => {
+    setCreativeCursorEffectState(enabled);
+  };
+
+  const toggleCreativeCursorEffect = () => {
+    setCreativeCursorEffectState((prev) => !prev);
   };
 
   // Construct Material UI Theme dynamically based on Design System & Mode
@@ -470,6 +502,9 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         mode,
         setMode,
         toggleMode,
+        creativeCursorEffect,
+        setCreativeCursorEffect,
+        toggleCreativeCursorEffect,
       }}
     >
       <MuiThemeProvider theme={muiTheme}>{children}</MuiThemeProvider>

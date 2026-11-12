@@ -179,6 +179,13 @@ input, button, select, textarea {
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
 }
 
+/* Creative Cursor Focus Effect - Subtle Ambient Surface Lighting */
+[data-design-system="modern3d"][data-theme="dark"][data-creative-cursor="true"] .MuiCard-root:hover,
+[data-design-system="modern3d"][data-theme="dark"][data-creative-cursor="true"] .MuiPaper-elevation:not(.MuiDialog-paper):not(.MuiMenu-paper):not(.MuiPopover-paper):not(.lifesync-chat-bubble):not(.MuiDrawer-paper):not(.MuiTooltip-tooltip):hover {
+  border-color: rgba(255, 107, 91, 0.28) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 107, 91, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
 [data-design-system="modern3d"][data-theme="light"] .MuiCard-root,
 [data-design-system="modern3d"][data-theme="light"] .MuiPaper-elevation:not(.MuiDialog-paper):not(.MuiMenu-paper):not(.MuiPopover-paper):not(.lifesync-chat-bubble):not(.MuiDrawer-paper):not(.MuiTooltip-tooltip) {
   background: rgba(255, 255, 255, 0.78) !important;
