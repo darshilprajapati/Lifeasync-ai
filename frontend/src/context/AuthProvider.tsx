@@ -14,7 +14,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const controller = new AbortController();
     const timeoutId = setTimeout(() => {
       controller.abort();
-    }, 2500);
+    }, 2000);
 
     const checkAuthStatus = async () => {
       const hasToken = localStorage.getItem('lifesync_token') === 'true';

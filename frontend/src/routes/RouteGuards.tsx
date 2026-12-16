@@ -30,18 +30,11 @@ export const ProtectedRoute: React.FC = () => {
  * GuestRoute blocks authenticated users.
  * If user is authenticated, redirects to / (Dashboard).
  * Used for Login / Register pages.
+ * Renders child auth routes immediately without blocking behind a full-screen loader.
  */
 export const GuestRoute: React.FC = () => {
-  const { user, loading } = useAuth();
-  
+  const { user } = useAuth();
   const hasToken = !!localStorage.getItem('lifesync_token');
-  if (loading && hasToken) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', bgcolor: 'var(--bg-primary)' }}>
-        <CircularProgress color="primary" />
-      </Box>
-    );
-  }
 
   if (user && hasToken) {
     return <Navigate to="/" replace />;

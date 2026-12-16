@@ -4,12 +4,11 @@ import { useAuth } from '../../context/AuthContext';
 import './PublicNavbar.css';
 
 export const PublicNavbar: React.FC = () => {
-  const { user, loading } = useAuth();
+  const { user } = useAuth();
 
-  // If the user is authenticated or auth status is actively resolving with a saved token,
-  // do not render the public navbar to prevent flicker or visual overlap with authenticated layouts.
-  const hasToken = typeof window !== 'undefined' && localStorage.getItem('lifesync_token') === 'true';
-  if (user || (loading && hasToken)) {
+  // If the user is authenticated, do not render the public navbar
+  // to prevent flicker or visual overlap with authenticated layouts.
+  if (user) {
     return null;
   }
 

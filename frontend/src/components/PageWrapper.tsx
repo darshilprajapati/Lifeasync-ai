@@ -19,7 +19,8 @@ const PageWrapper: React.FC<PageWrapperProps> = ({ children }) => {
       exit="exit"
       style={{
         width: '100%',
-        height: '100%',
+        minHeight: '100%',
+        flex: '1 0 auto',
         display: 'flex',
         flexDirection: 'column',
       }}

@@ -13,6 +13,7 @@ export interface ThemeContextType {
   creativeCursorEffect: boolean;
   setCreativeCursorEffect: (enabled: boolean) => void;
   toggleCreativeCursorEffect: () => void;
+  isCreativeCursorSupported: boolean;
 }
 
 export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);

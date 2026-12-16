@@ -328,21 +328,37 @@ namespace LifeSyncAI.API
                 app.UseAuthentication();
                 app.UseAuthorization();
 
-                // Unauthenticated Health & Ping probes for UptimeRobot, Render, and Keep-Alive
-                // Supports both GET and HEAD methods so monitors like UptimeRobot succeed with 200 OK
-                var healthProbe = () => Results.Ok(new
+                // Unauthenticated Health & Ping probes for UptimeRobot, Render, and Frontend Warm-Up
+                // Supports both GET and HEAD methods so monitors and warm-up requests succeed with 200 OK
+                // Zero database access, zero authentication, and no sensitive infrastructure details
+                var healthProbe = (Microsoft.AspNetCore.Http.HttpContext httpContext) =>
                 {
-                    status = "Healthy",
-                    service = "LifeSync AI API",
-                    timestampUtc = DateTime.UtcNow,
-                    timestampIst = DateTime.UtcNow.AddMinutes(330).ToString("yyyy-MM-dd HH:mm:ss 'IST'")
-                });
+                    try
+                    {
+                        httpContext.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+                        httpContext.Response.Headers.Pragma = "no-cache";
+
+                        return Results.Ok(new
+                        {
+                            status = "Healthy",
+                            service = "LifeSync AI API",
+                            timestampUtc = DateTime.UtcNow,
+                            timestampIst = DateTime.UtcNow.AddMinutes(330).ToString("yyyy-MM-dd HH:mm:ss 'IST'")
+                        });
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Warning(ex, "Health probe check encountered an unexpected error.");
+                        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+                    }
+                };
 
                 string[] probeMethods = ["GET", "HEAD"];
                 app.MapMethods("/", probeMethods, healthProbe).AllowAnonymous();
                 app.MapMethods("/health", probeMethods, healthProbe).AllowAnonymous();
                 app.MapMethods("/ping", probeMethods, healthProbe).AllowAnonymous();
                 app.MapMethods("/api/ping", probeMethods, healthProbe).AllowAnonymous();
+                app.MapMethods("/api/health", probeMethods, healthProbe).AllowAnonymous();
 
                 app.MapControllers();
                 

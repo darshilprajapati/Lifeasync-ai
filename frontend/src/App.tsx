@@ -8,7 +8,7 @@ import { AuthProvider } from './context/AuthProvider';
 import { NotificationProvider } from './context/NotificationProvider';
 import { ThemeProvider as LifeSyncThemeProvider } from './context/ThemeProvider';
 import { trackNavigation } from './utils/analytics';
-import { setupNoonKeepAliveScheduler } from './utils/keepAlive';
+import { setupNoonKeepAliveScheduler, triggerBackendWarmup } from './utils/keepAlive';
 import { SplashScreen } from './components/SplashScreen';
 
 // Initialize TanStack query client
@@ -146,6 +146,11 @@ function AppContent() {
 }
 
 function App() {
+  // Immediately wake up sleeping backend instance on initial application load
+  useEffect(() => {
+    triggerBackendWarmup();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LifeSyncThemeProvider>

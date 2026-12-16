@@ -1,18 +1,10 @@
 import React from 'react';
-import { Box, Typography, IconButton, Avatar } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
+import { Box, Typography, Avatar } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useThemeSystem } from '../../context/ThemeContext';
 
-interface MobileTopBarProps {
-  onOpenDrawer: () => void;
-  onOpenNotifications?: () => void;
-}
-
-export const MobileTopBar: React.FC<MobileTopBarProps> = ({
-  onOpenDrawer
-}) => {
+export const MobileTopBar: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { designSystem, mode } = useThemeSystem();
@@ -62,31 +54,7 @@ export const MobileTopBar: React.FC<MobileTopBarProps> = ({
           : '0 4px 16px rgba(142, 141, 138, 0.08)',
       }}
     >
-      {/* Left: Hamburger Button */}
-      <IconButton
-        onClick={onOpenDrawer}
-        aria-label="Open navigation menu"
-        size="small"
-        sx={{
-          width: 38,
-          height: 38,
-          borderRadius: isProf ? '0px' : '12px',
-          bgcolor: isProf
-            ? 'transparent'
-            : isDark
-            ? 'rgba(255, 255, 255, 0.06)'
-            : 'rgba(232, 90, 79, 0.06)',
-          color: 'var(--text-primary)',
-          border: isProf ? 'none' : '1px solid var(--border-color)',
-          '&:hover': {
-            bgcolor: 'rgba(232, 90, 79, 0.12)',
-          },
-        }}
-      >
-        <MenuIcon sx={{ fontSize: 22 }} />
-      </IconButton>
-
-      {/* Center: Brand Logo + LIFESYNC AI */}
+      {/* Left: Brand Logo + LIFESYNC AI */}
       <Box
         onClick={() => navigate('/')}
         sx={{

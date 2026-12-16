@@ -47,7 +47,7 @@ interface Dictionary<T> {
 
 const Profile: React.FC = () => {
   const { user, updateUser } = useAuth();
-  const { designSystem, setDesignSystem, mode, setMode, creativeCursorEffect, setCreativeCursorEffect } = useThemeSystem();
+  const { designSystem, setDesignSystem, mode, setMode, creativeCursorEffect, setCreativeCursorEffect, isCreativeCursorSupported } = useThemeSystem();
   const { notify } = useNotification();
 
   // Account details state
@@ -316,13 +316,14 @@ const Profile: React.FC = () => {
   };
 
   const isLocationComplete = Boolean(country.trim() && city.trim());
-  const isCursorOptionVisible = prefDesign === 'modern3d' && prefMode === 'dark';
+  const isCursorOptionVisible = prefDesign === 'modern3d' && prefMode === 'dark' && isCreativeCursorSupported;
 
   return (
     <PageWrapper>
       <Box
         sx={{
           p: { xs: 2, sm: 2.5, md: 3 },
+          pb: { xs: 4, sm: 3, md: 3 },
           maxWidth: '1440px',
           mx: 'auto',
           width: '100%',
@@ -956,7 +957,7 @@ const Profile: React.FC = () => {
                       id="profile-pref-professional"
                       onClick={() => handleSelectDesign('professional')}
                       sx={{
-                        p: 1.25,
+                        p: { xs: 1, sm: 1.25 },
                         borderRadius: isProf ? '0px !important' : '10px',
                         cursor: 'pointer',
                         border: prefDesign === 'professional' ? '2px solid var(--accent-primary)' : '1px solid var(--card-border)',
@@ -966,24 +967,26 @@ const Profile: React.FC = () => {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
+                        gap: 0.5,
                         height: '100%',
                         boxSizing: 'border-box',
                         minHeight: 52,
+                        minWidth: 0,
                         transition: 'all 0.15s ease'
                       }}
                     >
-                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                        <CropSquareIcon sx={{ color: 'var(--accent-primary)', fontSize: 18 }} />
-                        <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '12.5px', color: 'var(--text-primary)' }}>
+                      <Stack direction="row" spacing={{ xs: 0.75, sm: 1 }} sx={{ alignItems: 'center', minWidth: 0 }}>
+                        <CropSquareIcon sx={{ color: 'var(--accent-primary)', fontSize: 18, flexShrink: 0 }} />
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: { xs: '11.5px', sm: '12.5px' }, color: 'var(--text-primary)' }}>
                             Professional
                           </Typography>
-                          <Typography variant="caption" sx={{ fontSize: '10.5px', color: 'var(--text-secondary)' }}>
+                          <Typography variant="caption" sx={{ fontSize: { xs: '9.5px', sm: '10.5px' }, color: 'var(--text-secondary)', display: 'block', lineHeight: 1.2 }}>
                             Clean & Sharp
                           </Typography>
                         </Box>
                       </Stack>
-                      {prefDesign === 'professional' && <CheckCircleIcon sx={{ color: 'var(--accent-primary)', fontSize: 17 }} />}
+                      {prefDesign === 'professional' && <CheckCircleIcon sx={{ color: 'var(--accent-primary)', fontSize: 17, flexShrink: 0 }} />}
                     </Box>
                   </Grid>
 
@@ -993,7 +996,7 @@ const Profile: React.FC = () => {
                       id="profile-pref-modern3d"
                       onClick={() => handleSelectDesign('modern3d')}
                       sx={{
-                        p: 1.25,
+                        p: { xs: 1, sm: 1.25 },
                         borderRadius: isProf ? '0px !important' : '10px',
                         cursor: 'pointer',
                         border: prefDesign === 'modern3d'
@@ -1009,24 +1012,26 @@ const Profile: React.FC = () => {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
+                        gap: 0.5,
                         height: '100%',
                         boxSizing: 'border-box',
                         minHeight: 52,
+                        minWidth: 0,
                         transition: 'all 0.2s ease'
                       }}
                     >
-                      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                        <ViewInArIcon sx={{ color: 'var(--accent-primary)', fontSize: 18 }} />
-                        <Box>
-                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: '12.5px', color: 'var(--text-primary)' }}>
+                      <Stack direction="row" spacing={{ xs: 0.75, sm: 1 }} sx={{ alignItems: 'center', minWidth: 0 }}>
+                        <ViewInArIcon sx={{ color: 'var(--accent-primary)', fontSize: 18, flexShrink: 0 }} />
+                        <Box sx={{ minWidth: 0 }}>
+                          <Typography variant="body2" sx={{ fontWeight: 700, fontSize: { xs: '11.5px', sm: '12.5px' }, color: 'var(--text-primary)' }}>
                             Modern 3D
                           </Typography>
-                          <Typography variant="caption" sx={{ fontSize: '10.5px', color: 'var(--text-secondary)' }}>
+                          <Typography variant="caption" sx={{ fontSize: { xs: '9.5px', sm: '10.5px' }, color: 'var(--text-secondary)', display: 'block', lineHeight: 1.2 }}>
                             Dimensional & Glow
                           </Typography>
                         </Box>
                       </Stack>
-                      {prefDesign === 'modern3d' && <CheckCircleIcon sx={{ color: 'var(--accent-primary)', fontSize: 17 }} />}
+                      {prefDesign === 'modern3d' && <CheckCircleIcon sx={{ color: 'var(--accent-primary)', fontSize: 17, flexShrink: 0 }} />}
                     </Box>
                   </Grid>
                 </Grid>
@@ -1045,8 +1050,10 @@ const Profile: React.FC = () => {
                     sx={{
                       flex: 1,
                       height: 40,
-                      fontSize: '12.5px',
+                      px: { xs: 1, sm: 2 },
+                      fontSize: { xs: '12px', sm: '12.5px' },
                       fontWeight: 700,
+                      whiteSpace: 'nowrap',
                       borderRadius: isProf ? '0px !important' : '10px',
                       bgcolor: prefMode === 'light' ? 'var(--accent-primary)' : 'transparent',
                       color: prefMode === 'light' ? '#FFFFFF' : 'var(--text-primary)',
@@ -1066,8 +1073,10 @@ const Profile: React.FC = () => {
                     sx={{
                       flex: 1,
                       height: 40,
-                      fontSize: '12.5px',
+                      px: { xs: 1, sm: 2 },
+                      fontSize: { xs: '12px', sm: '12.5px' },
                       fontWeight: 700,
+                      whiteSpace: 'nowrap',
                       borderRadius: isProf ? '0px !important' : '10px',
                       bgcolor: prefMode === 'dark' ? 'var(--accent-primary)' : 'transparent',
                       color: prefMode === 'dark' ? '#FFFFFF' : 'var(--text-primary)',

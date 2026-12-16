@@ -1,6 +1,40 @@
 import apiClient from '../api/apiClient';
 
 const STORAGE_KEY = 'lifesync_last_daily_activation';
+const WARMUP_TIMEOUT_MS = 25000;
+
+let hasTriggeredInitialWarmup = false;
+
+/**
+ * Triggers a single lightweight, non-blocking background request to wake up
+ * the Render backend instance as soon as the website opens.
+ * - Uses native fetch with credentials: 'omit' and no custom headers to avoid CORS preflight or apiClient error toasts.
+ * - Guarded by a module-level flag so React StrictMode, re-renders, and route changes never fire duplicate requests.
+ * - Never throws, retries, or blocks UI rendering.
+ */
+export function triggerBackendWarmup(): void {
+  if (typeof window === 'undefined' || hasTriggeredInitialWarmup) {
+    return;
+  }
+  hasTriggeredInitialWarmup = true;
+
+  const baseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5048').replace(/\/$/, '');
+  const controller = new AbortController();
+  const timeoutId = window.setTimeout(() => controller.abort(), WARMUP_TIMEOUT_MS);
+
+  void fetch(`${baseUrl}/api/health`, {
+    method: 'GET',
+    cache: 'no-store',
+    credentials: 'omit',
+    signal: controller.signal,
+  })
+    .catch(() => {
+      // Intentionally swallow errors: warm-up must never surface toasts, popups, or console noise
+    })
+    .finally(() => {
+      window.clearTimeout(timeoutId);
+    });
+}
 
 /**
  * Sends a non-blocking keep-alive ping to the backend API to wake up Render and Neon PostgreSQL.

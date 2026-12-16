@@ -91,7 +91,9 @@ apiClient.interceptors.response.use(
 
         try {
           // Trigger silent token refresh - server updates secure cookies automatically
-          await apiClient.post('/api/auth/refresh');
+          await apiClient.post('/api/auth/refresh', undefined, {
+            signal: originalRequest.signal,
+          });
           
           processQueue(null);
           isRefreshing = false;

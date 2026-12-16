@@ -1,131 +1,230 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import { useThemeSystem } from '../../context/ThemeContext';
 
+const isInteractiveTextInput = (target: EventTarget | null): boolean => {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable) return true;
+
+  const tag = target.tagName;
+  if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+  if (tag === 'INPUT') {
+    const input = target as HTMLInputElement;
+    const nonTextTypes = new Set(['button', 'submit', 'reset', 'checkbox', 'radio', 'range', 'file', 'color']);
+    return !nonTextTypes.has(input.type);
+  }
+  return false;
+};
+
 /**
- * ModernSpotlightLayer — Creative Cursor Focus Effect for Modern 3D Dark Mode
+ * ModernSpotlightLayer — Desktop-Only Creative Cursor Focus Effect for Modern 3D Dark Mode
  *
- * Requirements:
- * 1. Active ONLY when: Design System = Modern 3D AND Theme Mode = Dark AND Creative Cursor Effect = ON.
- * 2. Inactive (returns null) in Light Mode, Professional design, or when toggle is OFF.
- * 3. Inactive on mobile/touch devices and when prefers-reduced-motion is enabled.
- * 4. Subtle, premium 3D visual experience:
- *    - Soft radial spotlight/glow following the cursor.
- *    - Subtle orange/coral glow with restrained blue or violet secondary lighting.
- *    - Smooth movement with lerp interpolation (no flickering or coordinate jumps).
- *    - Ambient lighting around interactive surfaces without obscuring any content.
- *    - Full readability of all text, buttons, and icons maintained at all times.
- *    - Zero click/scroll interference (pointer-events: none).
+ * Behavior:
+ * 1. Active ONLY when Design System = Modern 3D, Mode = Dark, Creative Cursor Effect = ON,
+ *    device supports desktop viewport (>= 900px) with fine pointer & hover, and prefers-reduced-motion is OFF.
+ * 2. Portals two independent fixed layers directly into document.body (no intermediate Backdrop Root)
+ *    so backdrop-filter cleanly blurs background UI away from the cursor while leaving the cursor focus zone sharp.
+ * 3. Suspends peripheral blur while an input/textarea/select is actively focused, and stays below
+ *    modals (zIndex 1300), drawers (1200), and dropdowns (1500) so interactive overlays stay sharp.
+ * 4. Fades out cleanly when the pointer leaves the viewport and stops rAF when pointer settles.
  */
 export const ModernSpotlightLayer: React.FC = () => {
-  const { designSystem, mode, creativeCursorEffect } = useThemeSystem();
-  const isModernDark = designSystem === 'modern3d' && mode === 'dark';
-  const isEffectActive = isModernDark && creativeCursorEffect;
+  const { designSystem, mode, creativeCursorEffect, isCreativeCursorSupported } = useThemeSystem();
+  const prefersReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)', { noSsr: true });
 
+  const isEffectActive =
+    designSystem === 'modern3d' &&
+    mode === 'dark' &&
+    creativeCursorEffect &&
+    isCreativeCursorSupported &&
+    !prefersReducedMotion;
+
+  const blurOverlayRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
-  const vignetteRef = useRef<HTMLDivElement>(null);
-  const rafId = useRef<number | null>(null);
-
-  const isTouchOrReduced = typeof window !== 'undefined' && (
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-    ('ontouchstart' in window && !window.matchMedia('(pointer: fine)').matches) ||
-    window.matchMedia('(pointer: coarse)').matches ||
-    window.innerWidth < 768
-  );
 
   useEffect(() => {
-    if (!isEffectActive || isTouchOrReduced) return;
+    if (!isEffectActive) return;
 
     let targetX = window.innerWidth / 2;
     let targetY = window.innerHeight / 2;
-    let currentX = window.innerWidth / 2;
-    let currentY = window.innerHeight / 2;
-    let isVisible = true;
+    let currentX = targetX;
+    let currentY = targetY;
+    let hasPointerPos = false;
+    let isPointerInside = false;
+    let isInputFocused = isInteractiveTextInput(document.activeElement);
+    let rafId: number | null = null;
 
-    const handlePointerMove = (e: PointerEvent) => {
-      targetX = e.clientX;
-      targetY = e.clientY;
-      isVisible = true;
-    };
-
-    const handlePointerLeave = () => {
-      isVisible = false;
-    };
-
-    const animate = () => {
-      // Smooth fluid lerp tracking
-      currentX += (targetX - currentX) * 0.16;
-      currentY += (targetY - currentY) * 0.16;
-
-      const xPx = `${Math.round(currentX)}px`;
-      const yPx = `${Math.round(currentY)}px`;
-
-      const root = document.documentElement;
-      root.style.setProperty('--spot-x', xPx);
-      root.style.setProperty('--spot-y', yPx);
-      root.style.setProperty('--cursor-x', xPx);
-      root.style.setProperty('--cursor-y', yPx);
-
+    const applyCoords = (x: number, y: number) => {
+      const xPx = `${Math.round(x)}px`;
+      const yPx = `${Math.round(y)}px`;
+      if (blurOverlayRef.current) {
+        blurOverlayRef.current.style.setProperty('--spot-x', xPx);
+        blurOverlayRef.current.style.setProperty('--spot-y', yPx);
+      }
       if (glowRef.current) {
         glowRef.current.style.setProperty('--spot-x', xPx);
         glowRef.current.style.setProperty('--spot-y', yPx);
-        glowRef.current.style.opacity = isVisible ? '1' : '0';
+      }
+    };
+
+    const syncOpacity = () => {
+      if (glowRef.current) {
+        glowRef.current.style.opacity = isPointerInside ? '1' : '0';
+      }
+      if (blurOverlayRef.current) {
+        blurOverlayRef.current.style.opacity = isPointerInside && !isInputFocused ? '1' : '0';
+      }
+    };
+
+    const animate = () => {
+      currentX += (targetX - currentX) * 0.2;
+      currentY += (targetY - currentY) * 0.2;
+
+      if (Math.abs(targetX - currentX) <= 0.35 && Math.abs(targetY - currentY) <= 0.35) {
+        currentX = targetX;
+        currentY = targetY;
+        applyCoords(currentX, currentY);
+        rafId = null;
+        return;
       }
 
-      if (vignetteRef.current) {
-        vignetteRef.current.style.setProperty('--spot-x', xPx);
-        vignetteRef.current.style.setProperty('--spot-y', yPx);
-        vignetteRef.current.style.opacity = isVisible ? '1' : '0';
+      applyCoords(currentX, currentY);
+      rafId = requestAnimationFrame(animate);
+    };
+
+    const scheduleAnimation = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType === 'touch') return;
+
+      targetX = e.clientX;
+      targetY = e.clientY;
+
+      if (!hasPointerPos) {
+        currentX = targetX;
+        currentY = targetY;
+        hasPointerPos = true;
+        applyCoords(currentX, currentY);
       }
 
-      rafId.current = requestAnimationFrame(animate);
+      if (!isPointerInside) {
+        isPointerInside = true;
+        syncOpacity();
+      }
+
+      scheduleAnimation();
+    };
+
+    const handlePointerLeaveViewport = () => {
+      isPointerInside = false;
+      hasPointerPos = false;
+      syncOpacity();
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    };
+
+    const handleMouseOut = (e: MouseEvent) => {
+      if (!e.relatedTarget) {
+        handlePointerLeaveViewport();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        handlePointerLeaveViewport();
+      }
+    };
+
+    const handleFocusIn = (e: FocusEvent) => {
+      const nextFocused = isInteractiveTextInput(e.target);
+      if (nextFocused !== isInputFocused) {
+        isInputFocused = nextFocused;
+        syncOpacity();
+      }
+    };
+
+    const handleFocusOut = () => {
+      window.setTimeout(() => {
+        const nextFocused = isInteractiveTextInput(document.activeElement);
+        if (nextFocused !== isInputFocused) {
+          isInputFocused = nextFocused;
+          syncOpacity();
+        }
+      }, 0);
     };
 
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('mouseleave', handlePointerLeave, { passive: true });
-    rafId.current = requestAnimationFrame(animate);
+    window.addEventListener('pointerdown', handlePointerMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', handlePointerLeaveViewport, { passive: true });
+    window.addEventListener('mouseout', handleMouseOut, { passive: true });
+    window.addEventListener('blur', handlePointerLeaveViewport);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    document.addEventListener('focusin', handleFocusIn);
+    document.addEventListener('focusout', handleFocusOut);
 
     return () => {
       window.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('mouseleave', handlePointerLeave);
-      if (rafId.current) {
-        cancelAnimationFrame(rafId.current);
-        rafId.current = null;
+      window.removeEventListener('pointerdown', handlePointerMove);
+      document.documentElement.removeEventListener('mouseleave', handlePointerLeaveViewport);
+      window.removeEventListener('mouseout', handleMouseOut);
+      window.removeEventListener('blur', handlePointerLeaveViewport);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      document.removeEventListener('focusin', handleFocusIn);
+      document.removeEventListener('focusout', handleFocusOut);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
       }
     };
-  }, [isEffectActive, isTouchOrReduced]);
+  }, [isEffectActive]);
 
-  if (!isEffectActive || isTouchOrReduced) return null;
+  if (!isEffectActive || typeof document === 'undefined') return null;
 
-  return (
+  const maskGradient = `radial-gradient(
+    circle 420px at var(--spot-x, 50vw) var(--spot-y, 50vh),
+    transparent 0%,
+    transparent 145px,
+    rgba(0, 0, 0, 0.34) 240px,
+    rgba(0, 0, 0, 0.80) 335px,
+    black 420px
+  )`;
+
+  return createPortal(
     <>
-      {/* 1. Subtle Ambient Contrast Vignette:
-          Adds restrained atmospheric depth around the viewport perimeter
-          without darkening or hiding underlying UI content. */}
+      {/* 1. Peripheral Blur & Ambient Contrast Veil:
+          Leaves the cursor area crisp and clear while noticeably blurring and dimming
+          distant regions without losing context or readability. */}
       <div
-        ref={vignetteRef}
+        ref={blurOverlayRef}
         aria-hidden="true"
+        data-testid="modern-spotlight-blur"
         style={{
           position: 'fixed',
           inset: 0,
           pointerEvents: 'none',
           zIndex: 890,
-          background: `radial-gradient(
-            circle 520px at var(--spot-x, 50vw) var(--spot-y, 50vh),
-            transparent 0%,
-            transparent 220px,
-            rgba(7, 9, 15, 0.16) 420px,
-            rgba(7, 9, 15, 0.28) 580px
-          )`,
+          backdropFilter: 'blur(6.5px) brightness(0.80) saturate(0.88)',
+          WebkitBackdropFilter: 'blur(6.5px) brightness(0.80) saturate(0.88)',
+          background: 'rgba(6, 9, 18, 0.24)',
+          maskImage: maskGradient,
+          WebkitMaskImage: maskGradient,
           opacity: 0,
-          transition: 'opacity 0.3s ease',
+          transition: 'opacity 0.28s ease',
         }}
       />
 
-      {/* 2. Soft Radial Spotlight & Dual-tone Halo Glow (Screen blend mode):
-          Primary warm coral/orange glow in the center with restrained secondary cyan/violet halo. */}
+      {/* 2. Focused Warm Coral/Orange Spotlight & Subtle Dimensional Halo */}
       <div
         ref={glowRef}
         aria-hidden="true"
+        data-testid="modern-spotlight-glow"
         style={{
           position: 'fixed',
           inset: 0,
@@ -134,16 +233,18 @@ export const ModernSpotlightLayer: React.FC = () => {
           mixBlendMode: 'screen',
           background: `radial-gradient(
             circle 440px at var(--spot-x, 50vw) var(--spot-y, 50vh),
-            rgba(255, 107, 91, 0.12) 0%,
-            rgba(255, 107, 91, 0.07) 120px,
-            rgba(56, 189, 248, 0.05) 240px,
-            rgba(139, 92, 246, 0.03) 360px,
+            rgba(255, 111, 61, 0.17) 0%,
+            rgba(255, 107, 91, 0.10) 125px,
+            rgba(255, 138, 76, 0.05) 210px,
+            rgba(56, 189, 248, 0.04) 300px,
+            rgba(139, 92, 246, 0.02) 380px,
             transparent 440px
           )`,
           opacity: 0,
-          transition: 'opacity 0.3s ease',
+          transition: 'opacity 0.28s ease',
         }}
       />
-    </>
+    </>,
+    document.body
   );
 };

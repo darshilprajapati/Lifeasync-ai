@@ -27,7 +27,6 @@ import { ModernSpotlightLayer } from '../components/modern3d/ModernSpotlightLaye
 import { ModernRippleDistortionCanvas } from '../components/modern3d/ModernRippleDistortionCanvas';
 import { MobileTopBar } from '../components/mobile/MobileTopBar';
 import { MobileBottomNav } from '../components/mobile/MobileBottomNav';
-import { MobileNavDrawer } from '../components/mobile/MobileNavDrawer';
 
 // Sidebar Item Structure
 interface SidebarItem {
@@ -50,7 +49,6 @@ const AppLayout: React.FC = () => {
   const [profileAnchor, setProfileAnchor] = useState<null | HTMLElement>(null);
   const [pageChanging, setPageChanging] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
-  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const contentContainerRef = React.useRef<HTMLDivElement>(null);
 
   // Draggable Docking Navigation Panel States (reverted to single active dock position)
@@ -593,7 +591,7 @@ const AppLayout: React.FC = () => {
     <Box sx={{
       display: 'flex',
       flexDirection: dockPosition === 'left' ? 'row' : (dockPosition === 'right' ? 'row-reverse' : (dockPosition === 'top' ? 'column' : 'column-reverse')),
-      height: '100vh',
+      height: { xs: '100dvh', md: '100vh' },
       width: '100vw',
       bgcolor: 'var(--bg-secondary)',
       overflow: 'hidden',
@@ -763,16 +761,7 @@ const AppLayout: React.FC = () => {
       {!isMobile && !navHidden && renderNavbar()}
 
       {/* Mobile Top Bar */}
-      <MobileTopBar
-        onOpenDrawer={() => setMobileDrawerOpen(true)}
-      />
-
-      {/* Mobile Navigation Drawer */}
-      <MobileNavDrawer
-        open={mobileDrawerOpen}
-        onClose={() => setMobileDrawerOpen(false)}
-        onOpenChat={() => setChatOpen(true)}
-      />
+      <MobileTopBar />
 
       {/* Main View Container */}
       <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
@@ -828,7 +817,7 @@ const AppLayout: React.FC = () => {
                   position: 'relative',
                   zIndex: 3,
                   pt: { xs: '58px', md: 0 },
-                  pb: { xs: '76px', md: 0 }
+                  pb: { xs: 'calc(80px + env(safe-area-inset-bottom, 0px))', md: 0 }
                 }}
               >
                 <Outlet />
