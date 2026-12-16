@@ -22,7 +22,7 @@ export function triggerBackendWarmup(): void {
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), WARMUP_TIMEOUT_MS);
 
-  void fetch(`${baseUrl}/api/health`, {
+  void fetch(`${baseUrl}/api/ping`, {
     method: 'GET',
     cache: 'no-store',
     credentials: 'omit',
