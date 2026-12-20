@@ -3,37 +3,46 @@
    Light-Controlled State Machine (Dark Room OFF vs Illuminated ON)
    ========================================================================== */
 
-/* Page Root: Transitions smoothly between Illuminated and Dark Room */
+/* Page Root: Transitions smoothly between Illuminated and Dark Room on Desktop */
 .lamp-auth-page-root {
   position: relative;
   min-height: 100vh;
-  width: 100vw;
+  min-height: 100dvh;
+  width: 100%;
   display: flex;
   overflow-x: hidden;
   font-family: var(--font-family, 'Josefin Sans', sans-serif);
-  color: #FFFFFF;
-  background-color: #07050D;
-  background-image: url('/aurora-bg.png');
-  background-size: cover;
-  background-position: center bottom;
-  background-repeat: no-repeat;
-  transition: background-color 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+  color: var(--text-primary, #FFFFFF);
+  background-color: var(--bg-primary, #07050D);
+  transition: background-color 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Atmospheric dimming overlay when lamp is OFF */
-.lamp-auth-page-root::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(circle at 35% 55%, rgba(8, 6, 14, 0.72) 0%, rgba(5, 4, 10, 0.88) 100%);
-  opacity: 0;
-  transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
-  pointer-events: none;
-  z-index: 1;
-}
+/* Desktop-only aurora background & dark-room overlay (never fetched on mobile/tablet) */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  .lamp-auth-page-root.lamp-desktop-mode {
+    color: #FFFFFF;
+    background-color: #07050D;
+    background-image: url('/aurora-bg.png');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+  }
 
-.lamp-auth-page-root.state-dark-room::before {
-  opacity: 1;
+  /* Atmospheric dimming overlay when lamp is OFF */
+  .lamp-auth-page-root.lamp-desktop-mode::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 35% 55%, rgba(8, 6, 14, 0.72) 0%, rgba(5, 4, 10, 0.88) 100%);
+    opacity: 0;
+    transition: opacity 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .lamp-auth-page-root.lamp-desktop-mode.state-dark-room::before {
+    opacity: 1;
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -843,5 +852,341 @@
 
   .lamp-card-title {
     font-size: 20px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   MOBILE & TABLET CLEAN AUTH EXPERIENCE (No Lamp, No Aurora Background)
+   Intentional, distraction-free layout supporting both Light and Dark themes
+   -------------------------------------------------------------------------- */
+.lamp-auth-page-root.lamp-mobile-clean {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+  min-height: 100dvh;
+  background-color: var(--bg-primary, #0F111A);
+  background-image: none !important;
+  color: var(--text-primary, #FFFFFF);
+}
+
+.lamp-auth-page-root.lamp-mobile-clean::before {
+  display: none !important;
+  content: none !important;
+}
+
+.lamp-mobile-clean .lamp-public-navbar {
+  position: relative;
+  width: 100%;
+  padding: 24px 16px 12px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+
+.lamp-mobile-clean .lamp-navbar-brand {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.lamp-mobile-clean .lamp-brand-badge {
+  gap: 11px;
+}
+
+.lamp-mobile-clean .lamp-brand-avatar-frame {
+  width: 44px;
+  height: 44px;
+  border-color: var(--accent-primary, #E85A4F);
+  box-shadow: 0 4px 14px rgba(232, 90, 79, 0.25);
+}
+
+.lamp-mobile-clean .lamp-brand-title {
+  color: var(--text-primary, #FFFFFF);
+  font-size: 18px;
+  letter-spacing: 0.11em;
+}
+
+.lamp-mobile-clean .lamp-brand-tagline {
+  color: var(--text-secondary, #A5B0C2);
+  font-size: 11.5px;
+}
+
+.lamp-mobile-clean .lamp-right-panel {
+  flex: 1 0 auto;
+  width: 100%;
+  min-height: auto;
+  padding: 10px 16px 32px;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.lamp-mobile-clean .lamp-card-wrapper {
+  width: 100%;
+  max-width: 440px;
+}
+
+.lamp-mobile-clean .lamp-auth-card {
+  max-height: none;
+  overflow-y: visible;
+  background: var(--card-bg, #1A1D2D);
+  border: 1px solid var(--card-border, rgba(255, 255, 255, 0.12));
+  box-shadow: var(--shadow-soft, 0 12px 32px rgba(0, 0, 0, 0.25));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-radius: var(--radius-card, 18px);
+  padding: 26px 20px;
+  transition: none;
+}
+
+.lamp-mobile-clean .lamp-card-title {
+  color: var(--text-primary, #FFFFFF);
+  font-size: 24px;
+  margin-bottom: 6px;
+}
+
+.lamp-mobile-clean .lamp-card-subtitle {
+  color: var(--text-secondary, #A5B0C2);
+  font-size: 13.5px;
+  margin-bottom: 20px;
+}
+
+.lamp-mobile-clean .lamp-field-label {
+  color: var(--text-primary, #FFFFFF);
+  font-weight: 600;
+}
+
+.lamp-mobile-clean .lamp-input-field {
+  background-color: var(--bg-secondary, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.14));
+  color: var(--text-primary, #FFFFFF);
+}
+
+.lamp-mobile-clean .lamp-input-field::placeholder {
+  color: var(--text-secondary, #A5B0C2);
+  opacity: 0.72;
+}
+
+.lamp-mobile-clean .lamp-input-field:hover {
+  border-color: var(--accent-primary, #FF5E4D);
+  background-color: var(--bg-secondary, rgba(255, 255, 255, 0.08));
+}
+
+.lamp-mobile-clean .lamp-input-field:focus {
+  border-color: var(--accent-primary, #FF5E4D);
+  background-color: var(--card-bg, #1A1D2D);
+  box-shadow: 0 0 0 3px rgba(232, 90, 79, 0.18);
+}
+
+.lamp-mobile-clean .lamp-input-icon,
+.lamp-mobile-clean .lamp-eye-button {
+  color: var(--text-secondary, #A5B0C2);
+}
+
+.lamp-mobile-clean .lamp-link-accent,
+.lamp-mobile-clean .lamp-switch-link {
+  color: var(--accent-primary, #FF5E4D);
+}
+
+.lamp-mobile-clean .lamp-switch-text {
+  color: var(--text-secondary, #A5B0C2);
+}
+
+/* Light-theme specific contrast refinements for clean mobile auth */
+[data-theme="light"] .lamp-mobile-clean .lamp-alert-error {
+  background-color: rgba(239, 68, 68, 0.10);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #B91C1C;
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-alert-success {
+  background-color: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #065F46;
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-error-text {
+  color: #DC2626;
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-step-badge {
+  background-color: var(--bg-secondary, #EAE7DC);
+  color: var(--text-secondary, #6D6D6D);
+  border-color: var(--border-color, rgba(0, 0, 0, 0.12));
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-step-name {
+  color: var(--text-secondary, #6D6D6D);
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-step-node.is-active .lamp-step-name {
+  color: var(--text-primary, #2D2D2D);
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-primary-button.lamp-signup-submit-button,
+[data-theme="light"] .lamp-mobile-clean #register-next-btn.lamp-primary-button,
+[data-theme="light"] .lamp-mobile-clean #register-submit-btn.lamp-primary-button {
+  background: linear-gradient(135deg, #FF5E4D 0%, #EE4335 100%) !important;
+  color: #FFFFFF !important;
+  border: none;
+  box-shadow: 0 8px 20px rgba(238, 67, 53, 0.3);
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-primary-button.lamp-signup-submit-button svg,
+[data-theme="light"] .lamp-mobile-clean #register-next-btn.lamp-primary-button svg,
+[data-theme="light"] .lamp-mobile-clean #register-submit-btn.lamp-primary-button svg {
+  stroke: #FFFFFF;
+  color: #FFFFFF;
+}
+
+/* Register page appearance controls inside clean mobile mode */
+.lamp-register-back-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  cursor: pointer;
+  margin-top: 1px;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
+}
+
+.lamp-register-step-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(255, 94, 77, 0.22);
+  border: 1px solid rgba(255, 94, 77, 0.45);
+  padding: 3px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.lamp-register-hint {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.lamp-appearance-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #FFFFFF;
+  transition: all 0.2s ease;
+  position: relative;
+}
+
+.lamp-appearance-card.is-selected {
+  background: rgba(255, 94, 77, 0.16);
+  border: 1.5px solid #FF5E4D;
+  box-shadow: 0 0 12px rgba(255, 94, 77, 0.25);
+}
+
+.lamp-appearance-desc {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.68);
+  line-height: 1.3;
+}
+
+.lamp-appearance-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.lamp-appearance-mode-btn.is-selected {
+  background: rgba(255, 94, 77, 0.22);
+  border: 1.5px solid #FF5E4D;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-register-back-btn {
+  background: var(--bg-secondary, #EAE7DC);
+  border-color: var(--border-color, rgba(0, 0, 0, 0.14));
+  color: var(--text-primary, #2D2D2D);
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-register-step-badge {
+  color: var(--accent-primary, #E85A4F);
+  background: rgba(232, 90, 79, 0.1);
+  border-color: rgba(232, 90, 79, 0.35);
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-register-hint,
+[data-theme="light"] .lamp-mobile-clean .lamp-appearance-desc {
+  color: var(--text-secondary, #6D6D6D);
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-appearance-card,
+[data-theme="light"] .lamp-mobile-clean .lamp-appearance-mode-btn {
+  background: var(--bg-secondary, #EAE7DC);
+  border-color: var(--border-color, rgba(0, 0, 0, 0.12));
+  color: var(--text-primary, #2D2D2D);
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-appearance-card.is-selected,
+[data-theme="light"] .lamp-mobile-clean .lamp-appearance-mode-btn.is-selected {
+  background: rgba(232, 90, 79, 0.12);
+  border-color: var(--accent-primary, #E85A4F);
+  color: var(--text-primary, #2D2D2D);
+}
+
+.lamp-register-select {
+  padding-left: 14px !important;
+  background-color: rgba(20, 24, 38, 0.75);
+  color: #FFFFFF;
+}
+
+.lamp-register-select option {
+  background: #1A1D2D;
+  color: #FFFFFF;
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-register-select {
+  background-color: var(--bg-secondary, #EAE7DC);
+  color: var(--text-primary, #2D2D2D);
+}
+
+[data-theme="light"] .lamp-mobile-clean .lamp-register-select option {
+  background: #FFFFFF;
+  color: #2D2D2D;
+}
+
+@media (max-width: 360px) {
+  .lamp-mobile-clean .lamp-public-navbar {
+    padding: 18px 12px 10px;
+  }
+
+  .lamp-mobile-clean .lamp-right-panel {
+    padding: 8px 10px 24px;
+  }
+
+  .lamp-mobile-clean .lamp-auth-card {
+    padding: 20px 14px;
+    border-radius: 16px;
+  }
+
+  .lamp-mobile-clean .lamp-card-title {
+    font-size: 21px;
   }
 }

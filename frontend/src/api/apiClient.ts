@@ -1,14 +1,16 @@
 import axios from 'axios';
 
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5048').replace(/\/$/, '');
+
 /**
  * Global Axios API Client instance for LifeSync AI.
  * Configurations:
- * - baseURL: Points to localhost ASP.NET Web API (http://localhost:5048).
+ * - baseURL: Points to localhost ASP.NET Web API (http://localhost:5048) or VITE_API_URL.
  * - withCredentials: true. Automatically attaches secure HttpOnly cookies (accessToken, refreshToken).
  * - Interceptors: Automatically catches 401 errors, rotates tokens via /api/auth/refresh, and retries original requests.
  */
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5048',
+  baseURL: API_BASE_URL,
   withCredentials: true,
   timeout: 60000,
   headers: {

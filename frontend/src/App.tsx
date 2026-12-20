@@ -8,7 +8,7 @@ import { AuthProvider } from './context/AuthProvider';
 import { NotificationProvider } from './context/NotificationProvider';
 import { ThemeProvider as LifeSyncThemeProvider } from './context/ThemeProvider';
 import { trackNavigation } from './utils/analytics';
-import { setupNoonKeepAliveScheduler, triggerBackendWarmup } from './utils/keepAlive';
+import { triggerBackendWarmup } from './utils/keepAlive';
 import { SplashScreen } from './components/SplashScreen';
 
 // Initialize TanStack query client
@@ -108,12 +108,6 @@ function AppContent() {
       trackNavigation(eventName);
     }
   }, [location.pathname]);
-
-  // Initialize automatic daily database keep-alive scheduler
-  useEffect(() => {
-    const cleanup = setupNoonKeepAliveScheduler();
-    return cleanup;
-  }, []);
 
   return (
     <>

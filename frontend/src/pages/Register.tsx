@@ -179,33 +179,11 @@ const Register: React.FC = () => {
             <button
               id="register-back-arrow-btn"
               type="button"
+              className="lamp-register-back-btn"
               onClick={handleBackStep}
               aria-label="Back to account details"
               title="Back to account details"
               disabled={submitting || !isFormActive}
-              style={{
-                background: 'rgba(255, 255, 255, 0.08)',
-                border: '1px solid rgba(255, 255, 255, 0.18)',
-                borderRadius: '8px',
-                width: '32px',
-                height: '32px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#FFFFFF',
-                cursor: 'pointer',
-                marginTop: '1px',
-                flexShrink: 0,
-                transition: 'all 0.2s ease',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.16)';
-                e.currentTarget.style.borderColor = 'rgba(255, 94, 77, 0.5)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'rgba(255, 255, 255, 0.08)';
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.18)';
-              }}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="19" y1="12" x2="5" y2="12" />
@@ -224,18 +202,7 @@ const Register: React.FC = () => {
             </p>
           </div>
         </div>
-        <span
-          style={{
-            fontSize: '11px',
-            fontWeight: 700,
-            color: 'rgba(255, 255, 255, 0.85)',
-            background: 'rgba(255, 94, 77, 0.22)',
-            border: '1px solid rgba(255, 94, 77, 0.45)',
-            padding: '3px 10px',
-            borderRadius: '20px',
-            whiteSpace: 'nowrap'
-          }}
-        >
+        <span className="lamp-register-step-badge">
           Step {step} of 2
         </span>
       </div>
@@ -446,11 +413,11 @@ const Register: React.FC = () => {
           {/* Choose Your Appearance (Design System & Theme Mode)                       */}
           {/* ========================================================================= */}
           <div className="lamp-field-group" style={{ gap: '8px', marginTop: '4px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
               <label className="lamp-field-label" style={{ fontSize: '12px', margin: 0, fontWeight: 600 }}>
                 Choose Your Appearance
               </label>
-              <span style={{ fontSize: '10.5px', color: 'rgba(255, 255, 255, 0.55)' }}>
+              <span className="lamp-register-hint">
                 Configurable anytime in Profile
               </span>
             </div>
@@ -463,34 +430,15 @@ const Register: React.FC = () => {
                 type="button"
                 role="radio"
                 aria-checked={selectedDesign === 'professional'}
+                className={`lamp-appearance-card ${selectedDesign === 'professional' ? 'is-selected' : ''}`}
                 onClick={() => setSelectedDesign('professional')}
                 disabled={!isFormActive}
                 tabIndex={isFormActive ? 0 : -1}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  textAlign: 'left',
-                  padding: '9px 11px',
-                  borderRadius: '10px',
-                  background: selectedDesign === 'professional'
-                    ? 'rgba(255, 94, 77, 0.16)'
-                    : 'rgba(255, 255, 255, 0.05)',
-                  border: selectedDesign === 'professional'
-                    ? '1.5px solid #FF5E4D'
-                    : '1px solid rgba(255, 255, 255, 0.15)',
-                  boxShadow: selectedDesign === 'professional'
-                    ? '0 0 12px rgba(255, 94, 77, 0.25)'
-                    : 'none',
-                  cursor: isFormActive ? 'pointer' : 'default',
-                  transition: 'all 0.2s ease',
-                  position: 'relative',
-                  color: '#FFFFFF'
-                }}
+                style={{ cursor: isFormActive ? 'pointer' : 'default' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: '3px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={selectedDesign === 'professional' ? '#FF5E4D' : 'rgba(255, 255, 255, 0.7)'} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={selectedDesign === 'professional' ? '#FF5E4D' : 'currentColor'} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <rect x="3" y="3" width="18" height="18" rx="1" />
                       <line x1="3" y1="9" x2="21" y2="9" />
                       <line x1="9" y1="21" x2="9" y2="9" />
@@ -502,13 +450,15 @@ const Register: React.FC = () => {
                       width: '14px',
                       height: '14px',
                       borderRadius: '50%',
-                      border: selectedDesign === 'professional' ? '4px solid #FF5E4D' : '1.5px solid rgba(255, 255, 255, 0.35)',
+                      border: selectedDesign === 'professional' ? '4px solid #FF5E4D' : '1.5px solid currentColor',
+                      opacity: selectedDesign === 'professional' ? 1 : 0.45,
                       background: selectedDesign === 'professional' ? '#FFFFFF' : 'transparent',
-                      boxSizing: 'border-box'
+                      boxSizing: 'border-box',
+                      flexShrink: 0,
                     }}
                   />
                 </div>
-                <span style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.68)', lineHeight: 1.3 }}>
+                <span className="lamp-appearance-desc">
                   Clean, flat, minimal interface.
                 </span>
               </button>
@@ -519,34 +469,15 @@ const Register: React.FC = () => {
                 type="button"
                 role="radio"
                 aria-checked={selectedDesign === 'modern3d'}
+                className={`lamp-appearance-card ${selectedDesign === 'modern3d' ? 'is-selected' : ''}`}
                 onClick={() => setSelectedDesign('modern3d')}
                 disabled={!isFormActive}
                 tabIndex={isFormActive ? 0 : -1}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  textAlign: 'left',
-                  padding: '9px 11px',
-                  borderRadius: '10px',
-                  background: selectedDesign === 'modern3d'
-                    ? 'rgba(255, 94, 77, 0.16)'
-                    : 'rgba(255, 255, 255, 0.05)',
-                  border: selectedDesign === 'modern3d'
-                    ? '1.5px solid #FF5E4D'
-                    : '1px solid rgba(255, 255, 255, 0.15)',
-                  boxShadow: selectedDesign === 'modern3d'
-                    ? '0 0 12px rgba(255, 94, 77, 0.25)'
-                    : 'none',
-                  cursor: isFormActive ? 'pointer' : 'default',
-                  transition: 'all 0.2s ease',
-                  position: 'relative',
-                  color: '#FFFFFF'
-                }}
+                style={{ cursor: isFormActive ? 'pointer' : 'default' }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: '3px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={selectedDesign === 'modern3d' ? '#FF5E4D' : 'rgba(255, 255, 255, 0.7)'} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={selectedDesign === 'modern3d' ? '#FF5E4D' : 'currentColor'} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
                       <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
                       <line x1="12" y1="22.08" x2="12" y2="12" />
@@ -558,13 +489,15 @@ const Register: React.FC = () => {
                       width: '14px',
                       height: '14px',
                       borderRadius: '50%',
-                      border: selectedDesign === 'modern3d' ? '4px solid #FF5E4D' : '1.5px solid rgba(255, 255, 255, 0.35)',
+                      border: selectedDesign === 'modern3d' ? '4px solid #FF5E4D' : '1.5px solid currentColor',
+                      opacity: selectedDesign === 'modern3d' ? 1 : 0.45,
                       background: selectedDesign === 'modern3d' ? '#FFFFFF' : 'transparent',
-                      boxSizing: 'border-box'
+                      boxSizing: 'border-box',
+                      flexShrink: 0,
                     }}
                   />
                 </div>
-                <span style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.68)', lineHeight: 1.3 }}>
+                <span className="lamp-appearance-desc">
                   Glassmorphism, dimensional surfaces, and enhanced visual effects.
                 </span>
               </button>
@@ -578,28 +511,11 @@ const Register: React.FC = () => {
                 type="button"
                 role="radio"
                 aria-checked={selectedMode === 'light'}
+                className={`lamp-appearance-mode-btn ${selectedMode === 'light' ? 'is-selected' : ''}`}
                 onClick={() => setSelectedMode('light')}
                 disabled={!isFormActive}
                 tabIndex={isFormActive ? 0 : -1}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  padding: '7px 10px',
-                  borderRadius: '8px',
-                  background: selectedMode === 'light'
-                    ? 'rgba(255, 94, 77, 0.22)'
-                    : 'rgba(255, 255, 255, 0.05)',
-                  border: selectedMode === 'light'
-                    ? '1.5px solid #FF5E4D'
-                    : '1px solid rgba(255, 255, 255, 0.15)',
-                  color: selectedMode === 'light' ? '#FFFFFF' : 'rgba(255, 255, 255, 0.75)',
-                  cursor: isFormActive ? 'pointer' : 'default',
-                  fontSize: '11.5px',
-                  fontWeight: 600,
-                  transition: 'all 0.15s ease'
-                }}
+                style={{ cursor: isFormActive ? 'pointer' : 'default' }}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="5" />
@@ -626,28 +542,11 @@ const Register: React.FC = () => {
                 type="button"
                 role="radio"
                 aria-checked={selectedMode === 'dark'}
+                className={`lamp-appearance-mode-btn ${selectedMode === 'dark' ? 'is-selected' : ''}`}
                 onClick={() => setSelectedMode('dark')}
                 disabled={!isFormActive}
                 tabIndex={isFormActive ? 0 : -1}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '6px',
-                  padding: '7px 10px',
-                  borderRadius: '8px',
-                  background: selectedMode === 'dark'
-                    ? 'rgba(255, 94, 77, 0.22)'
-                    : 'rgba(255, 255, 255, 0.05)',
-                  border: selectedMode === 'dark'
-                    ? '1.5px solid #FF5E4D'
-                    : '1px solid rgba(255, 255, 255, 0.15)',
-                  color: selectedMode === 'dark' ? '#FFFFFF' : 'rgba(255, 255, 255, 0.75)',
-                  cursor: isFormActive ? 'pointer' : 'default',
-                  fontSize: '11.5px',
-                  fontWeight: 600,
-                  transition: 'all 0.15s ease'
-                }}
+                style={{ cursor: isFormActive ? 'pointer' : 'default' }}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
@@ -693,10 +592,8 @@ const Register: React.FC = () => {
             <div className="lamp-input-container">
               <select
                 id="register-country"
-                className="lamp-input-field"
+                className="lamp-input-field lamp-register-select"
                 style={{
-                  backgroundColor: 'rgba(20, 24, 38, 0.75)',
-                  color: country ? '#FFFFFF' : 'rgba(255, 255, 255, 0.55)',
                   cursor: 'pointer',
                   fontSize: '12.5px',
                   height: '42px'
@@ -708,9 +605,9 @@ const Register: React.FC = () => {
                   setState(''); // Reset state on country change
                 }}
               >
-                <option value="" style={{ background: '#1A1D2D', color: '#FFF' }}>Select Country</option>
+                <option value="">Select Country</option>
                 {allCountries.map((c) => (
-                  <option key={c.isoCode} value={c.name} style={{ background: '#1A1D2D', color: '#FFF' }}>
+                  <option key={c.isoCode} value={c.name}>
                     {c.name}
                   </option>
                 ))}
@@ -727,10 +624,8 @@ const Register: React.FC = () => {
               {availableStates.length > 0 ? (
                 <select
                   id="register-state"
-                  className="lamp-input-field"
+                  className="lamp-input-field lamp-register-select"
                   style={{
-                    backgroundColor: 'rgba(20, 24, 38, 0.75)',
-                    color: state ? '#FFFFFF' : 'rgba(255, 255, 255, 0.55)',
                     cursor: 'pointer',
                     fontSize: '12.5px',
                     height: '42px'
@@ -739,11 +634,11 @@ const Register: React.FC = () => {
                   value={state}
                   onChange={(e) => setState(e.target.value)}
                 >
-                  <option value="" style={{ background: '#1A1D2D', color: '#FFF' }}>
+                  <option value="">
                     {country ? 'Select State / Region' : 'Select country first'}
                   </option>
                   {availableStates.map((s) => (
-                    <option key={s.isoCode || s.name} value={s.name} style={{ background: '#1A1D2D', color: '#FFF' }}>
+                    <option key={s.isoCode || s.name} value={s.name}>
                       {s.name}
                     </option>
                   ))}
