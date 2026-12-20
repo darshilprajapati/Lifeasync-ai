@@ -23,11 +23,11 @@ const isInteractiveTextInput = (target: EventTarget | null): boolean => {
  * Behavior:
  * 1. Active ONLY when Design System = Modern 3D, Mode = Dark, Creative Cursor Effect = ON,
  *    device supports desktop viewport (>= 900px) with fine pointer & hover, and prefers-reduced-motion is OFF.
- * 2. Portals two independent fixed layers directly into document.body (no intermediate Backdrop Root)
- *    so backdrop-filter cleanly blurs background UI away from the cursor while leaving the cursor focus zone sharp.
- * 3. Suspends peripheral blur while an input/textarea/select is actively focused, and stays below
- *    modals (zIndex 1300), drawers (1200), and dropdowns (1500) so interactive overlays stay sharp.
- * 4. Fades out cleanly when the pointer leaves the viewport and stops rAF when pointer settles.
+ * 2. Preserves 100% sharp text and UI everywhere (zero blur / zero backdrop-filter).
+ * 3. Uses a smooth radial dark ambient overlay (~46% visual brightness away from cursor, 100% clear near cursor)
+ *    paired with a warm coral/orange spotlight and subtle secondary cyan/violet lighting around the cursor.
+ * 4. Suspends ambient dimming while an input/textarea/select is actively focused, stays below
+ *    modals/drawers/dropdowns, fades out when leaving the viewport, and halts rAF when idle.
  */
 export const ModernSpotlightLayer: React.FC = () => {
   const { designSystem, mode, creativeCursorEffect, isCreativeCursorSupported } = useThemeSystem();
@@ -40,7 +40,7 @@ export const ModernSpotlightLayer: React.FC = () => {
     isCreativeCursorSupported &&
     !prefersReducedMotion;
 
-  const blurOverlayRef = useRef<HTMLDivElement>(null);
+  const ambientOverlayRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,9 +58,9 @@ export const ModernSpotlightLayer: React.FC = () => {
     const applyCoords = (x: number, y: number) => {
       const xPx = `${Math.round(x)}px`;
       const yPx = `${Math.round(y)}px`;
-      if (blurOverlayRef.current) {
-        blurOverlayRef.current.style.setProperty('--spot-x', xPx);
-        blurOverlayRef.current.style.setProperty('--spot-y', yPx);
+      if (ambientOverlayRef.current) {
+        ambientOverlayRef.current.style.setProperty('--spot-x', xPx);
+        ambientOverlayRef.current.style.setProperty('--spot-y', yPx);
       }
       if (glowRef.current) {
         glowRef.current.style.setProperty('--spot-x', xPx);
@@ -72,8 +72,8 @@ export const ModernSpotlightLayer: React.FC = () => {
       if (glowRef.current) {
         glowRef.current.style.opacity = isPointerInside ? '1' : '0';
       }
-      if (blurOverlayRef.current) {
-        blurOverlayRef.current.style.opacity = isPointerInside && !isInputFocused ? '1' : '0';
+      if (ambientOverlayRef.current) {
+        ambientOverlayRef.current.style.opacity = isPointerInside && !isInputFocused ? '1' : '0';
       }
     };
 
@@ -187,40 +187,34 @@ export const ModernSpotlightLayer: React.FC = () => {
 
   if (!isEffectActive || typeof document === 'undefined') return null;
 
-  const maskGradient = `radial-gradient(
-    circle 420px at var(--spot-x, 50vw) var(--spot-y, 50vh),
-    transparent 0%,
-    transparent 145px,
-    rgba(0, 0, 0, 0.34) 240px,
-    rgba(0, 0, 0, 0.80) 335px,
-    black 420px
-  )`;
-
   return createPortal(
     <>
-      {/* 1. Peripheral Blur & Ambient Contrast Veil:
-          Leaves the cursor area crisp and clear while noticeably blurring and dimming
-          distant regions without losing context or readability. */}
+      {/* 1. Dark Ambient Dimming Overlay (No Blur):
+          Leaves the cursor focus zone at 100% visibility and smoothly dims
+          surrounding areas (~46% visual brightness) while keeping all text sharp and readable. */}
       <div
-        ref={blurOverlayRef}
+        ref={ambientOverlayRef}
         aria-hidden="true"
-        data-testid="modern-spotlight-blur"
+        data-testid="modern-spotlight-ambient"
         style={{
           position: 'fixed',
           inset: 0,
           pointerEvents: 'none',
           zIndex: 890,
-          backdropFilter: 'blur(6.5px) brightness(0.80) saturate(0.88)',
-          WebkitBackdropFilter: 'blur(6.5px) brightness(0.80) saturate(0.88)',
-          background: 'rgba(6, 9, 18, 0.24)',
-          maskImage: maskGradient,
-          WebkitMaskImage: maskGradient,
+          background: `radial-gradient(
+            circle 460px at var(--spot-x, 50vw) var(--spot-y, 50vh),
+            rgba(5, 7, 14, 0) 0%,
+            rgba(5, 7, 14, 0) 130px,
+            rgba(5, 7, 14, 0.22) 240px,
+            rgba(5, 7, 14, 0.42) 350px,
+            rgba(5, 7, 14, 0.54) 460px
+          )`,
           opacity: 0,
           transition: 'opacity 0.28s ease',
         }}
       />
 
-      {/* 2. Focused Warm Coral/Orange Spotlight & Subtle Dimensional Halo */}
+      {/* 2. Brighter Warm Coral/Orange Spotlight & Subtle Secondary Dimensional Lighting */}
       <div
         ref={glowRef}
         aria-hidden="true"
@@ -233,11 +227,11 @@ export const ModernSpotlightLayer: React.FC = () => {
           mixBlendMode: 'screen',
           background: `radial-gradient(
             circle 440px at var(--spot-x, 50vw) var(--spot-y, 50vh),
-            rgba(255, 111, 61, 0.17) 0%,
-            rgba(255, 107, 91, 0.10) 125px,
-            rgba(255, 138, 76, 0.05) 210px,
-            rgba(56, 189, 248, 0.04) 300px,
-            rgba(139, 92, 246, 0.02) 380px,
+            rgba(255, 118, 68, 0.22) 0%,
+            rgba(255, 107, 91, 0.14) 115px,
+            rgba(255, 138, 76, 0.065) 205px,
+            rgba(56, 189, 248, 0.05) 300px,
+            rgba(139, 92, 246, 0.025) 380px,
             transparent 440px
           )`,
           opacity: 0,
