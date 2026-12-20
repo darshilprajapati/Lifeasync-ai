@@ -2,14 +2,10 @@ import React from 'react';
 import { Box, Typography, Avatar } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useThemeSystem } from '../../context/ThemeContext';
 
 export const MobileTopBar: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { designSystem, mode } = useThemeSystem();
-  const isProf = designSystem === 'professional';
-  const isDark = mode === 'dark';
 
   const userInitials = user?.fullName
     ? user.fullName
@@ -20,38 +16,22 @@ export const MobileTopBar: React.FC = () => {
         .toUpperCase()
     : 'U';
 
-  const bg = isProf
-    ? (isDark ? 'rgba(31, 39, 50, 0.95)' : 'rgba(255, 255, 255, 0.95)')
-    : isDark
-    ? 'rgba(15, 17, 26, 0.88)'
-    : 'rgba(255, 250, 246, 0.88)';
-
-  const border = isProf
-    ? (isDark ? '1px solid #2E3846' : '1px solid #DFE1E6')
-    : isDark
-    ? '1px solid rgba(255, 255, 255, 0.08)'
-    : '1px solid rgba(232, 90, 79, 0.12)';
-
   return (
     <Box
+      component="header"
+      aria-label="Mobile Header"
+      className="lifesync-mobile-glass-header"
       sx={{
         position: 'fixed',
         top: 0,
         left: 0,
         right: 0,
         height: '58px',
-        bgcolor: bg,
-        backdropFilter: isProf ? 'none' : 'blur(20px)',
-        WebkitBackdropFilter: isProf ? 'none' : 'blur(20px)',
-        borderBottom: border,
         zIndex: 1100,
         display: { xs: 'flex', md: 'none' },
         alignItems: 'center',
         justifyContent: 'space-between',
         px: 2,
-        boxShadow: isDark
-          ? '0 4px 20px rgba(0, 0, 0, 0.35)'
-          : '0 4px 16px rgba(142, 141, 138, 0.08)',
       }}
     >
       {/* Left: Brand Logo + LIFESYNC AI */}
@@ -63,6 +43,7 @@ export const MobileTopBar: React.FC = () => {
           gap: 1.2,
           cursor: 'pointer',
           userSelect: 'none',
+          minHeight: '44px',
         }}
       >
         <Box
@@ -95,20 +76,22 @@ export const MobileTopBar: React.FC = () => {
       {/* Right: Profile Avatar */}
       <Box sx={{ display: 'flex', alignItems: 'center' }}>
         <Avatar
+          src={user?.profilePhoto || undefined}
           onClick={() => navigate('/profile')}
+          aria-label="Open profile"
           sx={{
-            width: 34,
-            height: 34,
+            width: 36,
+            height: 36,
             fontSize: '12px',
             fontWeight: 700,
             bgcolor: 'var(--accent-primary)',
             color: '#FFFFFF',
             cursor: 'pointer',
-            border: '2px solid rgba(255, 255, 255, 0.2)',
-            boxShadow: '0 2px 6px rgba(0, 0, 0, 0.15)',
+            border: '2px solid rgba(255, 255, 255, 0.25)',
+            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.16)',
           }}
         >
-          {userInitials}
+          {!user?.profilePhoto && userInitials}
         </Avatar>
       </Box>
     </Box>

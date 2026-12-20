@@ -46,18 +46,6 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenChat }) 
   const isDark = mode === 'dark';
   const currentPath = location.pathname;
 
-  const bg = isProf
-    ? (isDark ? 'rgba(31, 39, 50, 0.96)' : 'rgba(255, 255, 255, 0.96)')
-    : isDark
-    ? 'rgba(20, 16, 30, 0.92)'
-    : 'rgba(255, 250, 246, 0.94)';
-
-  const border = isProf
-    ? (isDark ? '1px solid #2E3846' : '1px solid #DFE1E6')
-    : isDark
-    ? '1px solid rgba(255, 255, 255, 0.08)'
-    : '1px solid rgba(232, 90, 79, 0.12)';
-
   // Primary 4 tabs
   const navTabs = [
     { label: 'Home', path: '/', icon: <HomeRoundedIcon sx={{ fontSize: 22 }} /> },
@@ -85,25 +73,20 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenChat }) 
       <Box
         component="nav"
         aria-label="Mobile Navigation"
+        className="lifesync-mobile-glass-bottom"
         sx={{
           position: 'fixed',
           bottom: 0,
           left: 0,
           right: 0,
-          height: '62px',
-          bgcolor: bg,
-          backdropFilter: isProf ? 'none' : 'blur(24px)',
-          WebkitBackdropFilter: isProf ? 'none' : 'blur(24px)',
-          borderTop: border,
+          minHeight: '62px',
           zIndex: 1200,
           display: { xs: 'flex', md: 'none' },
           alignItems: 'center',
           justifyContent: 'space-around',
           px: 1,
-          pb: 'env(safe-area-inset-bottom, 8px)',
-          boxShadow: isDark
-            ? '0 -8px 24px rgba(0, 0, 0, 0.45)'
-            : '0 -4px 20px rgba(142, 141, 138, 0.12)',
+          pt: 0.5,
+          pb: 'calc(6px + env(safe-area-inset-bottom, 0px))',
         }}
       >
         {navTabs.map((tab) => {
@@ -118,6 +101,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenChat }) 
               onClick={() => handleNavClick(tab.path)}
               sx={{
                 flex: 1,
+                minHeight: '46px',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
@@ -128,12 +112,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenChat }) 
                 borderRadius: isProf ? '0px' : '16px',
                 background: isActive
                   ? isProf
-                    ? 'rgba(217, 83, 30, 0.1)'
+                    ? 'rgba(217, 83, 30, 0.12)'
                     : isDark
                     ? 'linear-gradient(135deg, rgba(255, 107, 91, 0.28) 0%, rgba(255, 138, 124, 0.15) 100%)'
-                    : 'linear-gradient(135deg, rgba(255, 111, 38, 0.16) 0%, rgba(255, 160, 72, 0.10) 100%)'
+                    : 'linear-gradient(135deg, rgba(255, 111, 38, 0.18) 0%, rgba(255, 160, 72, 0.11) 100%)'
                   : 'transparent',
-                color: isActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                color: isActive ? 'var(--accent-primary)' : 'var(--text-primary)',
+                opacity: isActive ? 1 : 0.72,
                 transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
                 minWidth: 0,
                 userSelect: 'none',
@@ -174,6 +159,7 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenChat }) 
           onClick={() => setMoreDrawerOpen(true)}
           sx={{
             flex: 1,
+            minHeight: '46px',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -184,12 +170,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenChat }) 
             borderRadius: isProf ? '0px' : '16px',
             background: isMoreActive
               ? isProf
-                ? 'rgba(217, 83, 30, 0.1)'
+                ? 'rgba(217, 83, 30, 0.12)'
                 : isDark
                 ? 'linear-gradient(135deg, rgba(255, 107, 91, 0.28) 0%, rgba(255, 138, 124, 0.15) 100%)'
-                : 'linear-gradient(135deg, rgba(255, 111, 38, 0.16) 0%, rgba(255, 160, 72, 0.10) 100%)'
+                : 'linear-gradient(135deg, rgba(255, 111, 38, 0.18) 0%, rgba(255, 160, 72, 0.11) 100%)'
               : 'transparent',
-            color: isMoreActive ? 'var(--accent-primary)' : 'var(--text-secondary)',
+            color: isMoreActive ? 'var(--accent-primary)' : 'var(--text-primary)',
+            opacity: isMoreActive ? 1 : 0.72,
             transition: 'all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)',
             minWidth: 0,
             userSelect: 'none',
